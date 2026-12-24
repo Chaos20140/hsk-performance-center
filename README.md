@@ -11,11 +11,13 @@ Statische Seite, keine Datenbank, kein Server, keine externen Tracker.
 
 | Datei | Inhalt |
 |---|---|
-| `index.html` | Startseite (Hero-Film, Haltung, Trainingsbereiche, Ausstattung, Preise, Partner, FAQ, Standort) |
+| `index.html` | Startseite, kurz: Hero-Film und je ein Ausschnitt der Unterseiten |
+| `neu-hier.html` | Einstieg in drei Schritten, Für Frauen, alle Fragen |
+| `training.html` | Die drei Bereiche und die Ausstattung |
 | `coaching.html` | Personal Training, Steve Brenke, Ablauf |
 | `galerie.html` | Fotos und Clips aus der Halle |
 | `termine.html` | Termine, Beratungszeiten |
-| `preise.html` | Preismodelle und Details |
+| `preise.html` | Preismodelle, Details, Partner |
 | `mitglied-werden.html` | Anfrage-Formular (Probetraining, Mitgliedschaft, Coaching, Partner) |
 | `impressum.html`, `datenschutz.html` | Rechtliches |
 | `404.html` | Fehlerseite |
@@ -41,7 +43,9 @@ veröffentlicht alles außer `build/`, `src/` und den internen Notizen.
 
 | Was | Wo |
 |---|---|
-| Startseite (Texte, Abschnitte, Bilder) | `src/HSK Performance Center.dc.html` (Claude-Design-Original), danach bauen |
+| Startseite: kurze Abschnitte | `build/start/*.html`, danach bauen |
+| Hero, Trainingsbereiche, Menü, Fragen | `build/texte.js` (Grundlage: `src/HSK Performance Center.dc.html`) |
+| Biografie und Porträt | `build/biografie.json` |
 | Unterseiten | `build/pages/*.html` |
 | Termine | `build/events.json` — ein Eintrag pro Termin |
 | Fotos/Clips austauschen | Datei in `assets/` unter **gleichem Namen** ersetzen (Videos: H.264, ohne Ton) |

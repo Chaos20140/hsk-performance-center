@@ -6,13 +6,13 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'self' mailto:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; media-src 'self'; font-src 'self'; manifest-src 'self'; connect-src 'none'; object-src 'none'; frame-src https://www.google.com">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Coaching &amp; Personal Training — HSK Performance Center</title>
-<meta name="description" content="Personal Training in Brilon: Trainingsplanung, Wettkampfvorbereitung, Ernährungsberatung, Rückenfitness. Steve Brenke, Trainer seit 2001.">
+<meta name="description" content="Personal Training in Brilon, auch für den Einstieg: Trainingsplanung, Rückenfitness, Ernährungsberatung. Steve Brenke, Trainer seit 2001.">
 <link rel="canonical" href="https://chaos20140.github.io/hsk-performance-center/coaching.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE">
 <meta property="og:site_name" content="HSK Performance Center">
 <meta property="og:title" content="Coaching &amp; Personal Training — HSK Performance Center">
-<meta property="og:description" content="Personal Training in Brilon: Trainingsplanung, Wettkampfvorbereitung, Ernährungsberatung, Rückenfitness. Steve Brenke, Trainer seit 2001.">
+<meta property="og:description" content="Personal Training in Brilon, auch für den Einstieg: Trainingsplanung, Rückenfitness, Ernährungsberatung. Steve Brenke, Trainer seit 2001.">
 <meta property="og:url" content="https://chaos20140.github.io/hsk-performance-center/coaching.html">
 <meta property="og:image" content="https://chaos20140.github.io/hsk-performance-center/assets/cine-rise-poster.jpg">
 <meta property="og:image:width" content="1600">
@@ -78,43 +78,27 @@ footer{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
 @media (max-height:760px) and (min-width:901px){[data-red]{padding-top:70px!important}[data-red-facts]{display:none!important}[data-red] p{display:none!important}[data-areas-index]{padding-top:76px!important;gap:14px!important}[data-areas-h2]{font-size:clamp(30px,3.4vw,48px)!important}[data-area-name]{font-size:clamp(26px,2.6vw,40px)!important}}
 @media (max-height:620px) and (min-width:901px){[data-areas-h2]{display:none!important}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
-/* --- style-hover → :hover (10) --- */
+/* --- style-hover → :hover (6) --- */
 :where(html[data-maus]) [data-hh="c1"]:hover{background:#F2EFEA !important;color:#050506 !important}
 :where(html[data-maus]) [data-hh="h2"]:hover{background:#F2EFEA !important;color:#050506 !important}
 :where(html[data-maus]) [data-hh="h3"]:hover{background:#F2EFEA !important;color:#050506 !important}
 :where(html[data-maus]) [data-hh="h4"]:hover{background:#F2EFEA !important;color:#050506 !important}
-:where(html[data-maus]) [data-hh="h5"]:hover{background:#F2EFEA !important;color:#050506 !important;border-color:#F2EFEA !important}
-:where(html[data-maus]) [data-hh="h6"]:hover{background:#F2EFEA !important;color:#050506 !important;border-color:#F2EFEA !important}
-:where(html[data-maus]) [data-hh="h7"]:hover{background:#F2EFEA !important;color:#050506 !important}
-:where(html[data-maus]) [data-hh="h8"]:hover{background:#F2EFEA !important;color:#050506 !important}
-:where(html[data-maus]) [data-hh="b9"]:hover{background:#F2EFEA !important;color:#050506 !important}
+:where(html[data-maus]) [data-hh="b5"]:hover{background:#F2EFEA !important;color:#050506 !important}
 :where(html[data-maus]) [data-hh="coaching-1"]:hover{background:#F2EFEA !important;color:#050506 !important}
 /* --- Produktionsschicht --- */
-/* HSK Performance Center — Produktionsschicht.
-   Alles, was das Design-Original nicht mitbringt: selbst gehostete Schriften,
-   Tastaturfokus, iOS-Viewport, die Unterseiten und Rechtsseiten, Druck.
-   Das Design selbst (Farben, Schriftgrößen, Choreografie) bleibt unangetastet. */
 
-/* ---- Schriften: dieselben Familien wie im Design, aus dem Repo (DSGVO) ---- */
 @font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/big-shoulders-display-normal-100_900.woff2) format('woff2')}
 @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/ibm-plex-mono-normal-400.woff2) format('woff2')}
 @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(assets/fonts/ibm-plex-mono-normal-500.woff2) format('woff2')}
 @font-face{font-family:'Schibsted Grotesk';font-style:normal;font-weight:400 900;font-display:swap;src:url(assets/fonts/schibsted-grotesk-normal-400_900.woff2) format('woff2')}
 
-/* ---- Grundlagen ---- */
 html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 ::selection{background:#E10600;color:#fff}
-/* Fokusring in Knochen: sichtbar auf Schwarz UND auf den roten Flächen (Rot auf Rot wäre unsichtbar) */
 :focus-visible{outline:2px solid #F2EFEA;outline-offset:3px}
 img{max-width:100%}
-/* nur für Screenreader (Überschriften, die das Design visuell nicht hat) */
 [data-sr]{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-/* FAQ: die Frage ist ein echter Button im <h3> — Optik bleibt die der Überschrift */
 [data-faq-btn]{all:unset;display:block;width:100%;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;line-height:inherit;cursor:pointer}
 [data-faq-btn]:focus-visible{outline:2px solid #F2EFEA;outline-offset:3px}
-/* Hero-HUD: „REC" ist ein Knopf, der Film und Laufschriften anhält (WCAG 2.2.2).
-   Das Polster macht die Trefferfläche 44 px hoch, der negative Außenabstand hebt
-   es im Layout wieder auf — die HUD-Zeile sitzt unverändert. */
 [data-reel-toggle]{background:none;border:0;padding:15px 8px;margin:-15px -8px;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px}
 html[data-reel="paused"] [data-reel-toggle]>span:first-child{animation:none!important;background:#F2EFEA!important}
 html[data-reel="paused"] [style*="hs-mq"]{animation-play-state:paused!important}
@@ -122,219 +106,413 @@ html[data-reel="paused"] [style*="hs-mq"]{animation-play-state:paused!important}
 [data-skip]:focus{left:12px}
 main{display:block}
 
-/* Laufschrift-Band in „Haltung": randlos über die volle Breite. Es liegt in
-   einer Sektion mit seitlichem Polster und endete am Rechner 64 px vor jedem
-   Rand. Auf dem Telefon zieht das Design es selbst randlos; hier dasselbe für
-   alle Breiten. Der negative Außenabstand ist exakt das Polster der Sektion —
-   es entsteht also kein Querlauf. */
 #haltung>[data-marquee]{margin-left:calc(clamp(18px,4vw,64px) * -1);margin-right:calc(clamp(18px,4vw,64px) * -1)}
 
-/* Burger: im offenen Zustand ein Kreuz — das Design kennt nur die drei Striche */
 [data-burger]{position:relative}
 html[data-menu="open"] [data-burger]>span{background:transparent!important;box-shadow:none!important}
 html[data-menu="open"] [data-burger]::before,html[data-menu="open"] [data-burger]::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:1px;background:#F2EFEA;transform:translate(-50%,-50%) rotate(45deg)}
 html[data-menu="open"] [data-burger]::after{transform:translate(-50%,-50%) rotate(-45deg)}
 
-/* Standbild des Hero-Films. Als poster-Attribut würde der Vorab-Scanner des
-   Browsers immer die Querformat-Fassung holen (165 KB), auch auf dem Telefon,
-   das danach noch das Hochkant-Bild lädt. Als Hintergrund holt jeder Bildschirm
-   nur seine eigene Fassung — und das Video deckt sie ab, sobald es läuft. */
 [data-reel-layer="0"]{background:#050506 url(assets/cine-rise-poster.jpg) center/cover no-repeat}
 @media (max-width:900px) and (orientation:portrait){
   [data-reel-layer="0"]{background-image:url(assets/m-racks-poster.jpg)}
 }
 
-/* Karte: die GANZE Fläche führt in die Karten-App und startet die Route. Das
-   iframe schluckt Klicks ohnehin, und Googles eigener Knopf darin (oben links)
-   wäre daneben ein zweites, überlappendes Ziel — genau das war auf dem Telefon
-   zu sehen. Der Chip ist nur die sichtbare Marke, er liegt IM Link. */
 [data-map-open]{position:absolute;inset:0;z-index:2;display:block}
 [data-map-chip]{position:absolute;right:14px;bottom:14px;display:inline-flex;align-items:center;gap:8px;background:#050506;color:#F2EFEA;border:1px solid rgba(255,255,255,.18);padding:12px 14px;min-height:44px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase}
-/* Die pulsierende Marke in der Kartenmitte bringt das Design selbst mit
-   (hs-ping/hs-pin). Der iframe wird im Build auf `ll=` umgestellt, damit
-   Google keine zweite, unter dem Graufilter graue Nadel darunter setzt. */
-/* Der Ausweg für alle, die die Karte nicht laden wollen — er braucht dieselbe
-   Trefferfläche wie der Knopf daneben */
+[data-map-frame]{opacity:0;transition:opacity .7s ease}
+[data-karte="da"] [data-map-frame]{opacity:1}
+[data-map-laden]{position:absolute;inset:0;z-index:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;pointer-events:none;background-color:#0E0E11;background-image:linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(180deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:46px 46px;transition:opacity .7s ease,visibility 0s linear .7s}
+[data-karte="laedt"] [data-map-laden],[data-karte="da"] [data-map-laden]{display:flex}
+[data-karte="da"] [data-map-laden]{opacity:0;visibility:hidden}
+[data-map-laden] span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#C4C4CA}
+[data-map-laden] i{position:relative;display:block;width:132px;height:1px;background:rgba(255,255,255,.18);overflow:hidden}
+[data-map-laden] i::after{content:"";position:absolute;inset:0;background:#E10600;transform:translateX(-100%);animation:hsk-laden 1.5s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes hsk-laden{to{transform:translateX(100%)}}
+[data-map-marke]{position:absolute;left:50%;top:50%;z-index:1;width:0;height:0;pointer-events:none;visibility:hidden}
+[data-karte="da"] [data-map-marke]{visibility:visible}
+[data-map-marke] svg{position:absolute;left:-15px;top:-42px;display:block;opacity:0;transform-origin:50% 100%}
+[data-karte="da"] [data-map-marke] svg{animation:hsk-nadel .75s cubic-bezier(.16,1,.3,1) .35s both}
+@keyframes hsk-nadel{from{opacity:0;transform:translateY(-22px) scale(.9)}to{opacity:1;transform:none}}
+[data-map-puls]{position:absolute;left:-44px;top:-44px;width:88px;height:88px;border-radius:50%;background:radial-gradient(circle,rgba(225,6,0,.1) 0%,rgba(225,6,0,.42) 100%);opacity:0;transform:scale(.12)}
+[data-karte="da"] [data-map-puls]{animation:hsk-puls 3.2s cubic-bezier(.22,.61,.36,1) 1s infinite}
+[data-karte="da"] [data-map-puls]+[data-map-puls]{animation-delay:2.6s}
+@keyframes hsk-puls{0%{opacity:.9;transform:scale(.12)}75%,100%{opacity:0;transform:scale(1)}}
+[data-map-schild]{position:absolute;left:0;top:14px;transform:translateX(-50%);white-space:nowrap;padding:7px 11px;background:#050506;border:1px solid rgba(255,255,255,.2);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#F2EFEA;opacity:0}
+[data-karte="da"] [data-map-schild]{opacity:1;transition:opacity .5s ease .9s}
+[data-map-ort]{left:0!important;top:0!important;z-index:1;min-width:172px;min-height:50px;padding:0 18px!important;background:#050506!important;border-right:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12)}
 [data-if="mapOff"] a{display:inline-flex;align-items:center;min-height:44px}
 [data-if="mapOff"] button{padding:15px 22px}
-/* ---- Buttons: farblich passende Füllung beim Überfahren ----
-   Das Design tauschte bei JEDEM Button hart auf Knochenweiß — auch beim dunklen
-   Knopf in der Kopfleiste über dem Film, wo ein weißer Block nicht zur Marke
-   passt; „Karte laden" hatte gar keinen Hover. Jetzt eine Bewegung für alle:
-   die Füllfarbe schiebt sich von links herein — dieselbe Richtung wie der rote
-   Vorhang. Technisch ein vollflächiger Verlauf, dessen Breite von 0 auf 100 %
-   wächst; der Inhalt liegt darüber, am Markup ändert sich nichts.
-   Die Farbe richtet sich nach dem Untergrund:
-   · ROT füllen dunkle und umrandete Buttons auf dunklem Grund (Kopfleiste,
-     Halbjahr/Monat in den Preiskarten — auch preise-2/-3 —, Route-Marke,
-     „Anrufen", der umrandete Knopf der Rechtsseiten l2).
-   · KNOCHENWEISS füllen rote Buttons und dunkle Buttons auf ROTEM Grund
-     (Hero, Loslegen-Band, die roten Knöpfe der Unterseiten preise-1,
-     coaching-1, termine-1, l1) — eine rote Füllung verschwände im Rot.
-   ACHTUNG Kaskade: die Hover-Regeln des Designs ([data-hh="…"]:hover) sind eine
-   Stufe spezifischer als eine reine Attribut-Regel und setzen per Kurzschreibweise
-   `background` den GANZEN Hintergrund zurück — Bild, Wiederholung, Position.
-   Steht die Füllung nur im Ruhezustand, meldet der Browser beim Überfahren zwar
-   100 % Breite, malt aber nichts: es gibt kein Bild mehr. Deshalb stehen Verlauf,
-   Wiederholung und Position im Hover-Zustand noch einmal ausdrücklich, ebenso
-   die Grundfarbe (sonst sprängen sie sofort auf Knochenweiß). */
-/* Wann „Hover" gilt, entscheidet NICHT @media (hover:hover): Windows-Rechner mit
-   Touchscreen melden in Chrome und Edge hover:none und pointer:coarse — auch wenn
-   gerade mit der Maus gearbeitet wird (gemessen: maxTouchPoints 10, sogar
-   any-hover:hover falsch). Dort gab es gar keinen Hover-Effekt. Stattdessen setzt
-   site.js <html data-maus>, sobald sich eine echte Maus bewegt, und nimmt es beim
-   Fingertipp wieder weg — nach einem Tipp bleibt so kein Hover-Zustand kleben.
-   :where() zählt nicht zur Spezifität: die Kaskade unten ist exakt dieselbe wie
-   zuvor unter der Medienabfrage. */
-  /* Ruhezustand: Verlauf liegt schon an, nur 0 % breit */
-  :where(html[data-maus]) [data-hh],:where(html[data-maus]) [data-on-click="loadMap"],:where(html[data-maus]) [data-map-chip],:where(html[data-maus]) [data-termin-tail] a,:where(html[data-maus]) [data-form] button,:where(html[data-maus]) [data-sent-mail],:where(html[data-maus]) [data-sent-call],:where(html[data-maus]) [data-overlay] a[href="mitglied-werden.html"]{background-repeat:no-repeat!important;background-position:0 0!important;background-size:0% 100%!important;transition:background-size .5s cubic-bezier(.16,1,.3,1),color .3s ease,border-color .3s ease!important}
-  :where(html[data-maus]) [data-hh="h2"],:where(html[data-maus]) [data-hh="h3"],:where(html[data-maus]) [data-hh="h4"],:where(html[data-maus]) [data-hh="h7"],:where(html[data-maus]) [data-hh="h8"],:where(html[data-maus]) [data-hh="b9"],:where(html[data-maus]) [data-on-click="loadMap"],:where(html[data-maus]) [data-termin-tail] a,:where(html[data-maus]) [data-form] button,:where(html[data-maus]) [data-sent-mail],:where(html[data-maus]) [data-overlay] a[href="mitglied-werden.html"],:where(html[data-maus]) [data-hh="preise-1"],:where(html[data-maus]) [data-hh="coaching-1"],:where(html[data-maus]) [data-hh="termine-1"],:where(html[data-maus]) [data-hh="l1"]{background-image:linear-gradient(#F2EFEA,#F2EFEA)!important}
-  :where(html[data-maus]) [data-hh="c1"],:where(html[data-maus]) [data-hh="h5"],:where(html[data-maus]) [data-hh="h6"],:where(html[data-maus]) [data-map-chip],:where(html[data-maus]) [data-sent-call],:where(html[data-maus]) [data-hh="preise-2"],:where(html[data-maus]) [data-hh="preise-3"],:where(html[data-maus]) [data-hh="l2"]{background-image:linear-gradient(#E10600,#E10600)!important}
-  /* Überfahren: Füllung, Schrift und Rand */
-  :where(html[data-maus]) [data-hh="h2"]:hover,:where(html[data-maus]) [data-hh="h3"]:hover,:where(html[data-maus]) [data-hh="h4"]:hover,:where(html[data-maus]) [data-hh="h7"]:hover,:where(html[data-maus]) [data-hh="h8"]:hover,:where(html[data-maus]) [data-hh="b9"]:hover,:where(html[data-maus]) [data-on-click="loadMap"]:hover,:where(html[data-maus]) [data-termin-tail] a:hover,:where(html[data-maus]) [data-form] button:hover,:where(html[data-maus]) [data-sent-mail]:hover,:where(html[data-maus]) [data-overlay] a[href="mitglied-werden.html"]:hover,:where(html[data-maus]) [data-hh="preise-1"]:hover,:where(html[data-maus]) [data-hh="coaching-1"]:hover,:where(html[data-maus]) [data-hh="termine-1"]:hover,:where(html[data-maus]) [data-hh="l1"]:hover{background-image:linear-gradient(#F2EFEA,#F2EFEA)!important;background-size:100% 100%!important;background-repeat:no-repeat!important;background-position:0 0!important;color:#050506!important}
-  :where(html[data-maus]) [data-hh="c1"]:hover,:where(html[data-maus]) [data-hh="h5"]:hover,:where(html[data-maus]) [data-hh="h6"]:hover,:where(html[data-maus]) [data-map-chip]:hover,:where(html[data-maus]) [data-sent-call]:hover,:where(html[data-maus]) [data-map-open]:hover [data-map-chip],:where(html[data-maus]) [data-hh="preise-2"]:hover,:where(html[data-maus]) [data-hh="preise-3"]:hover,:where(html[data-maus]) [data-hh="l2"]:hover{background-image:linear-gradient(#E10600,#E10600)!important;background-size:100% 100%!important;background-repeat:no-repeat!important;background-position:0 0!important;color:#fff!important;border-color:#E10600!important}
-  /* Grundfarben halten */
-  :where(html[data-maus]) [data-hh="c1"]:hover,:where(html[data-maus]) [data-hh="h2"]:hover,:where(html[data-maus]) [data-hh="h8"]:hover,:where(html[data-maus]) [data-hh="b9"]:hover,:where(html[data-maus]) [data-map-open]:hover [data-map-chip]{background-color:#050506!important}
-  :where(html[data-maus]) [data-hh="h3"]:hover,:where(html[data-maus]) [data-hh="h4"]:hover,:where(html[data-maus]) [data-hh="h7"]:hover,:where(html[data-maus]) [data-on-click="loadMap"]:hover,:where(html[data-maus]) [data-termin-tail] a:hover,:where(html[data-maus]) [data-form] button:hover,:where(html[data-maus]) [data-sent-mail]:hover,:where(html[data-maus]) [data-overlay] a[href="mitglied-werden.html"]:hover,:where(html[data-maus]) [data-hh="preise-1"]:hover,:where(html[data-maus]) [data-hh="coaching-1"]:hover,:where(html[data-maus]) [data-hh="termine-1"]:hover,:where(html[data-maus]) [data-hh="l1"]:hover{background-color:#E10600!important}
-  :where(html[data-maus]) [data-hh="h5"]:hover,:where(html[data-maus]) [data-hh="h6"]:hover,:where(html[data-maus]) [data-sent-call]:hover,:where(html[data-maus]) [data-hh="preise-2"]:hover,:where(html[data-maus]) [data-hh="preise-3"]:hover,:where(html[data-maus]) [data-hh="l2"]:hover{background-color:transparent!important}
+    :where(html[data-maus]) [data-hh],:where(html[data-maus]) [data-on-click="loadMap"],:where(html[data-maus]) [data-map-chip],:where(html[data-maus]) [data-termin-tail] a,:where(html[data-maus]) [data-form] button,:where(html[data-maus]) [data-sent-mail],:where(html[data-maus]) [data-sent-call],:where(html[data-maus]) [data-overlay] a[href^="mitglied-werden.html"]{background-repeat:no-repeat!important;background-position:0 0!important;background-size:0% 100%!important;transition:background-size .5s cubic-bezier(.16,1,.3,1),color .3s ease,border-color .3s ease!important}
+  :where(html[data-maus]) [data-fuell="hell"],:where(html[data-maus]) [data-on-click="loadMap"],:where(html[data-maus]) [data-termin-tail] a,:where(html[data-maus]) [data-form] button,:where(html[data-maus]) [data-sent-mail],:where(html[data-maus]) [data-overlay] a[href^="mitglied-werden.html"]{background-image:linear-gradient(#F2EFEA,#F2EFEA)!important}
+  :where(html[data-maus]) [data-fuell="rot"],:where(html[data-maus]) [data-map-chip],:where(html[data-maus]) [data-sent-call]{background-image:linear-gradient(#E10600,#E10600)!important}
+    :where(html[data-maus]) [data-fuell="hell"]:hover,:where(html[data-maus]) [data-on-click="loadMap"]:hover,:where(html[data-maus]) [data-termin-tail] a:hover,:where(html[data-maus]) [data-form] button:hover,:where(html[data-maus]) [data-sent-mail]:hover,:where(html[data-maus]) [data-overlay] a[href^="mitglied-werden.html"]:hover{background-image:linear-gradient(#F2EFEA,#F2EFEA)!important;background-size:100% 100%!important;background-repeat:no-repeat!important;background-position:0 0!important;color:#050506!important}
+  :where(html[data-maus]) [data-fuell="rot"]:hover,:where(html[data-maus]) [data-map-chip]:hover,:where(html[data-maus]) [data-sent-call]:hover,:where(html[data-maus]) [data-map-open]:hover [data-map-chip]{background-image:linear-gradient(#E10600,#E10600)!important;background-size:100% 100%!important;background-repeat:no-repeat!important;background-position:0 0!important;color:#fff!important;border-color:#E10600!important}
+    :where(html[data-maus]) [data-grund="schwarz"]:hover,:where(html[data-maus]) [data-map-open]:hover [data-map-chip]{background-color:#050506!important}
+  :where(html[data-maus]) [data-grund="rot"]:hover,:where(html[data-maus]) [data-on-click="loadMap"]:hover,:where(html[data-maus]) [data-termin-tail] a:hover,:where(html[data-maus]) [data-form] button:hover,:where(html[data-maus]) [data-sent-mail]:hover,:where(html[data-maus]) [data-overlay] a[href^="mitglied-werden.html"]:hover{background-color:#E10600!important}
+  :where(html[data-maus]) [data-grund="ohne"]:hover,:where(html[data-maus]) [data-sent-call]:hover{background-color:transparent!important}
   :where(html[data-maus]) [data-legal-body] a:hover{color:#E10600}
-/* Wer weniger Bewegung will, bekommt den Farbwechsel ohne Fahrt */
 @media (prefers-reduced-motion:reduce){
-  :where(html[data-maus]) [data-hh],:where(html[data-maus]) [data-on-click="loadMap"],:where(html[data-maus]) [data-map-chip],:where(html[data-maus]) [data-termin-tail] a,:where(html[data-maus]) [data-form] button,:where(html[data-maus]) [data-sent-mail],:where(html[data-maus]) [data-sent-call],:where(html[data-maus]) [data-overlay] a[href="mitglied-werden.html"]{transition:none!important}
+  :where(html[data-maus]) [data-hh],:where(html[data-maus]) [data-on-click="loadMap"],:where(html[data-maus]) [data-map-chip],:where(html[data-maus]) [data-termin-tail] a,:where(html[data-maus]) [data-form] button,:where(html[data-maus]) [data-sent-mail],:where(html[data-maus]) [data-sent-call],:where(html[data-maus]) [data-overlay] a[href^="mitglied-werden.html"]{transition:none!important}
 }
-/* Ein Finger hat keinen Cursor: ohne :active gibt es beim Tippen gar keine
-   Rückmeldung — das iOS-Aufblinken ist oben abgeschaltet, und jeder Hover-Zustand
-   hängt an data-maus, das ein Finger nie setzt. */
 html:not([data-maus]) a:active,html:not([data-maus]) button:active,html:not([data-maus]) [role="button"]:active{opacity:.6;transition:opacity .05s}
 
-/* Das HUD trägt eine Eintritts-Animation mit `both`. Deren Endzustand steht in der
-   Kaskade ÜBER dem style-Attribut — das Skript könnte die Deckkraft danach nie mehr
-   ändern, das HUD bliebe für immer sichtbar. `backwards` hält es während der
-   Verzögerung unsichtbar und gibt die Eigenschaft danach wieder frei. */
 [data-hero-hud]{animation-fill-mode:backwards!important}
 
-/* ---- Reduzierte Bewegung ---- */
-/* Das Design-CSS kürzt nur die Dauer; Endlos-Animationen würden damit tausendfach pro
-   Sekunde neu starten (Laufschrift springt, Punkte flimmern). Hier: einmal, dann Ruhe. */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-iteration-count:1!important;scroll-behavior:auto!important}
   [style*="hs-mq"],[style*="hs-blink"],[style*="hs-cue"]{animation:none!important}
 }
 
-/* ---- Telefon ---- */
 @media (max-width:900px){
-  /* Ab hier gilt: die mobile Fassung kommt 1:1 aus dem Design. Was frueher an
-     dieser Stelle stand — eigener Abstands-Rhythmus, eigene Hoehen, eigene
-     Hero- und Vorhang-Animationen — ist entfallen, weil das Design das
-     inzwischen selbst mitbringt (data-hero-sec, data-hero-pin, data-marquee,
-     data-wipe-word, data-faq-side, die pulsierende Kartenmarke).
-     Was hier bleibt, aendert am Bild nichts: Hersteller-Praefixe, die sicheren
-     Zonen randloser Telefone, Trefferflaechen fuer Finger — und alles, was zu
-     den Unterseiten gehoert, die es im Design gar nicht gibt. */
-
-  /* WebKit vor Safari 18 kennt backdrop-filter nur mit Praefix; !important wie
-     die Design-Regel, damit der von JS gesetzte Inline-Wert nicht gewinnt */
-  [data-nav]{-webkit-backdrop-filter:blur(12px)!important}
-  /* viewport-fit=cover: Kerbe und Statusleiste freihalten (Querformat, Standalone).
-     Im Hochformat sind diese Werte 0 — dort aendert die Regel nichts. */
-  [data-nav]{padding-top:max(12px,env(safe-area-inset-top))!important;padding-left:max(18px,env(safe-area-inset-left))!important;padding-right:max(18px,env(safe-area-inset-right))!important}
+    html{scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  
+    [data-nav]{-webkit-backdrop-filter:blur(12px)!important}
+    [data-nav]{padding-top:max(12px,env(safe-area-inset-top))!important;padding-left:max(18px,env(safe-area-inset-left))!important;padding-right:max(18px,env(safe-area-inset-right))!important}
   [data-overlay]{padding-top:max(clamp(90px,14vh,150px),calc(env(safe-area-inset-top) + 72px))!important;padding-left:max(18px,env(safe-area-inset-left))!important;padding-right:max(18px,env(safe-area-inset-right))!important}
-  /* Die untere Leiste traegt ihr Polster fuer den Home-Indikator in der
-     Trennfarbe (14 % Weiss) — auf dem iPhone ein grauer Streifen unter der
-     Leiste. Der Grund wird schwarz, die Trennlinie zieht die Kante. */
-  [data-mbar]{background:#050506!important;gap:0!important;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+    [data-mbar]{background:#050506!important;gap:0!important;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
   [data-mbar] a+a{border-left:1px solid rgba(255,255,255,.14)}
-  /* Overlay-Menue: kein Weiterscrollen der Seite dahinter */
-  [data-overlay]{overscroll-behavior:contain}
+    [data-overlay]{overscroll-behavior:contain}
 
-  /* ---- Filmkorn: auf dem Telefon aus ----
-     Die Koernungs-Ebene liegt fix ueber dem ganzen Bild und mischt sich mit
-     `mix-blend-mode:overlay` ein. Eine bildschirmfuellende Mischebene zwingt
-     den Browser, bei JEDEM Bild den kompletten Sichtbereich neu zu mischen —
-     und nimmt dem darunter scrollenden Inhalt den schnellen Weg ueber den
-     Compositor. Das bremst nicht eine Animation, sondern das ganze Scrollen.
-     Auf einem Telefonbildschirm sind 7 % Koernung praktisch nicht zu sehen;
-     die Bremse ist es sehr wohl. Am Rechner bleibt sie unangetastet. */
-  [data-grain]{display:none!important}
+    [data-grain]{display:none!important}
 
-  /* Die drei Flaechen, die beim Scrollen wirklich bewegt werden, bekommen eine
-     eigene Compositor-Ebene. Nur diese drei — jede weitere kostet Speicher. */
-  [data-red],[data-hero-video]{will-change:transform}
-  /* Der Vorhang gibt sich ueber clip-path frei. Mit dem Hinweis kann WebKit
-     ihn auf eine eigene Ebene legen und den Schnitt beim Zusammensetzen
-     anwenden, statt die Flaeche in jedem Bild neu zu zeichnen. */
-  [data-wipe]{will-change:transform,clip-path}
+    [data-red],[data-hero-video]{will-change:transform}
+    [data-wipe]{will-change:transform,clip-path}
 
-  /* -- Trefferflaechen: ein Finger braucht 44 px, das Design rechnet mit Maus */
-  [data-overlay] a[href="mitglied-werden.html"]{padding:15px 22px!important}
+    [data-overlay] a[href^="mitglied-werden.html"]{padding:15px 22px!important}
   [data-nav]>a:first-child{align-self:stretch!important;min-width:44px}
-  /* last-of-type, nicht last-child: unter der Leiste steht seit 14.09.2026 die
-     Axion-Zeile (ein <p>) — last-child hätte die Leiste still verloren */
-  footer>div:last-of-type a,[data-credit] a{display:inline-flex;align-items:center;min-height:44px}
+    footer>div:last-of-type a,[data-credit] a{display:inline-flex;align-items:center;min-height:44px}
 
-  /* -- „Die Halle. Taeglich 06-24." steht im Design oben, gleich unter der
-     Kopfleiste. Auf Wunsch sitzt sie am unteren Bildschirmrand: dort ist die
-     rote Flaeche zu diesem Zeitpunkt weggefahren, und der Abstand haelt sie
-     ueber der Probetraining-Leiste. */
-  [data-hero-after]{top:auto!important;bottom:calc(88px + env(safe-area-inset-bottom))!important}
+    [data-hero-after]{top:auto!important;bottom:calc(88px + env(safe-area-inset-bottom))!important}
 
-  /* -- Karte: der Route-Link ueber die ganze Flaeche ist eine Ergaenzung, kein
-     Design-Element. Der Chip nach oben rechts, damit er nicht auf dem
-     Koordinaten-Feld liegt. */
-  [data-map-chip]{top:14px!important;bottom:auto!important}
-  /* Der Koordinaten-Chip des Designs liegt oben links auf Googles eigenem
-     Knopf im iframe. Bei 70 % Deckkraft schien der durch — deckend deckt der
-     Chip ihn sauber ab. Position und Groesse bleiben, wie das Design sie setzt. */
-  #kontakt [data-two]>div:last-child>div:last-child{background:#050506!important}
-  /* Das Einwilligungsfeld (auch eine Ergaenzung — ohne Einwilligung laedt die
-     Karte nicht) braucht bei 390 px 279 px Hoehe, der 4:3-Rahmen bietet 266.
-     Engeres Polster statt eines anderen Seitenverhaeltnisses: die geladene
-     Karte behaelt damit exakt die Proportion des Designs. */
-  [data-if="mapOff"]>div>div{padding:16px!important;gap:10px!important}
+    [data-map-chip]{top:14px!important;bottom:auto!important}
+    [data-map-box][data-karte="aus"] [data-map-ort]{display:none!important}
+  [data-map-ort]{min-width:158px;padding:0 12px!important;letter-spacing:.12em!important}
+    [data-if="mapOff"]>div>div{padding:16px!important;gap:10px!important}
   [data-if="mapOff"]>div>div p{font-size:13.5px!important;line-height:1.6!important}
 
-  /* ================================================================
-     UNTERSEITEN — im Design nicht enthalten, deshalb hier gestaltet
-     ================================================================ */
-  [data-form]{grid-template-columns:minmax(0,1fr)!important}
+    [data-form]{grid-template-columns:minmax(0,1fr)!important}
   [data-termin]{grid-template-columns:minmax(0,1fr)!important;gap:14px!important;padding-top:20px!important;padding-bottom:20px!important}
   [data-termin-tail]{align-items:flex-start!important;flex-direction:row!important;flex-wrap:wrap}
   [data-gal] [data-span="6"]{grid-column:span 12!important}
   [data-gal] [data-span="4"],[data-gal] [data-span="3"]{grid-column:span 6!important}
-  /* Die Bilder stehen in Dreiergruppen: zweispaltig bliebe je Gruppe eine halbe
-     Zelle leer — im Bewegtbild-Raster (Container-Hintergrund = Linie) waere das
-     ein grauer Block. Die dritte Kachel nimmt deshalb die ganze Zeile. */
-  [data-gal] [data-span="4"]+[data-span="4"]+[data-span="4"]{grid-column:span 12!important}
+    [data-gal] [data-span="4"]+[data-span="4"]+[data-span="4"]{grid-column:span 12!important}
   [data-gal] figure:last-child:nth-child(odd){grid-column:1/-1!important}
-  /* ohne !important — das Bewegtbild-Raster setzt inline gap:1px, und dort SIND
-     die Fugen die Rasterlinien (Container-Hintergrund). */
-  [data-gal]{gap:8px}
+    [data-gal]{gap:8px}
   [data-row],[data-toc],[data-rights]{grid-template-columns:minmax(0,1fr)!important}
   [data-row]{gap:5px!important}
   [data-quali]{gap:6px!important}
   [data-form] label{padding-top:16px!important;padding-bottom:16px!important}
-  /* Nur EINE Kante traegt den Sockel — sonst addieren sich an jeder Naht zwei. */
-  body[data-sub] main>section[data-screen-label]:not(#loslegen){padding-top:52px!important;padding-bottom:0!important}
-  body[data-sub] main>section[data-screen-label]:first-child{padding-top:96px!important;padding-bottom:0!important}
+    body[data-sub] main>section[data-screen-label]:not(#loslegen){padding-top:52px!important;padding-bottom:0!important}
+  body[data-sub] main>section[data-screen-label]:first-child:not(#loslegen){padding-top:96px!important}
   body[data-sub] main>section#loslegen{padding-top:0!important;padding-bottom:0!important}
+    body[data-sub] main>section[data-screen-label]:has(+#loslegen),body[data-sub] main>section[data-screen-label]:has(+#einstieg),body[data-sub] main>section[data-screen-label]:has(+#preise),body[data-sub] main>section#preise[data-screen-label]{padding-bottom:48px!important}
+  body[data-sub] main>section#einstieg[data-screen-label]{padding-bottom:0!important}
+    body[data-sub] main [data-px]{transform:none!important}
   body[data-sub] main>section>div[style*="border-top:1px solid rgba(255,255,255,.12);padding-top"]{padding-top:36px!important}
   body[data-sub] main>section div[style*="margin-bottom:clamp(36px,4.6vw,64px)"]{margin-bottom:24px!important}
   body[data-sub] main>section[data-legal]{padding-top:96px!important;padding-bottom:52px!important}
   body[data-sub] main h1,body[data-sub] main h2{line-height:.96!important}
+  body[data-sub] main h1[data-luft]{line-height:1.05!important}     #kontakt [data-kv] a,#loslegen a[href^="tel:"],#faq a[href^="tel:"],#preise a[href$="#faq"],footer a[href^="tel:"],footer a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px}
+  footer>div:first-child>div:not(:first-child){gap:0!important}
+  footer>div:first-child>div:not(:first-child)>span:first-child{margin-bottom:8px}
+  footer>div:first-child>div:not(:first-child)>a{display:flex;align-items:center;min-height:36px}
+    #kontakt{scroll-margin-top:28px}
+  #partner{scroll-margin-top:40px}
   [data-legal-body] section{margin-bottom:32px!important}
   [data-toc]{margin-bottom:28px!important}
   footer>div:last-of-type{margin-top:28px!important;align-items:center!important}
-  /* Lange deutsche Komposita in schmalen Spalten */
-  [data-legal-body] p,[data-row]>span:last-child,[data-termin] p,[data-faq-body] p{-webkit-hyphens:auto;hyphens:auto}
+    [data-legal-body] p,[data-row]>span:last-child,[data-termin] p,[data-faq-body] p{-webkit-hyphens:auto;hyphens:auto}
 }
 
-/* Der Wipe-Titel greift bei 390 px seine clamp-Untergrenze (64 px) ab und wird
-   dreizeilig — „DREI" bliebe als Silbenzeile allein stehen. 12,8 vw trifft bei
-   500 px exakt die 64 px, es gibt also keinen Sprung an der Grenze. */
 @media (max-width:500px){
   [data-wipe-title]{font-size:12.8vw!important}
 }
-/* ---- Unterseiten ---- */
+[data-navlinks] a{white-space:nowrap}
+@media (min-width:901px) and (max-width:1240px){
+  [data-nav]>a>span,[data-nav] [data-scrl]{display:none!important}
+  [data-navlinks]{letter-spacing:.16em!important;gap:clamp(14px,2vw,28px)!important}
+  [data-nav]>div>a{white-space:nowrap}
+}
+@media (max-width:900px) and (max-height:780px){
+  [data-overlay] a[style*="hs-menu"]{padding:7px 0!important}
+  [data-overlay] a[style*="hs-menu"]>span:last-child{font-size:38px!important}
+}
+
+#einstieg{--k:24px;--n:55;--vh:7;--zl:8;--linie:rgba(5,5,6,.28);
+  position:relative;isolation:isolate;overflow:hidden;overflow:clip;background:#F2EFEA;color:#050506;
+  padding:calc(var(--k)*3) clamp(18px,4vw,64px) 0;scroll-margin-top:28px}
+@media (min-width:1628px){#einstieg{--k:27px}}
+@media (max-width:1439px){#einstieg{--k:20px}}
+@media (max-width:1199px){#einstieg{--k:17px}}
+@media (max-width:1039px){#einstieg{--k:15px}}
+@supports (width:round(down,100%,1px)){@media (min-width:901px){#einstieg{--k:round(down,min(1.6667vw,27px),1px)}}}
+#einstieg :focus-visible{outline-color:#050506}
+html[data-hell] [data-nav]{background:#050506!important;transition:background .15s!important}
+[data-stift-vorlage]{position:absolute;width:0;height:0}
+[data-ein-inner]{position:relative;max-width:1500px;margin:0 auto}
+[data-ein-inner]::before{content:"";position:absolute;z-index:-2;inset:calc(var(--k)*-8) calc(var(--k)*-40);pointer-events:none;
+  background-image:linear-gradient(rgba(5,5,6,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(5,5,6,.07) 1px,transparent 1px);background-size:var(--k) var(--k)}
+[data-ein-label]{display:flex;align-items:center;gap:14px;min-height:var(--k);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.26em;color:#4A4A50}
+[data-ein-label]>span{display:block;flex:0 0 auto;width:28px;height:1px;background:#050506}
+#einstieg h2:not([data-sr]){position:relative;top:calc(var(--k)*(var(--zl)/2 - .4742*var(--vh)));margin:0;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:calc(var(--k)*var(--vh)*1.23);line-height:calc(var(--k)*var(--zl))!important;text-transform:uppercase;white-space:nowrap;color:#050506}
+#einstieg h2>span{position:relative;display:inline-block;--grund:calc(var(--k)*var(--zl)/2 + .3855em)}
+#einstieg br[data-schmal]{display:none}
+#einstieg p{margin:0;font-size:max(16px,calc(var(--k)*.7));line-height:1.6;color:#35353B;text-wrap:pretty}
+#einstieg a:not([data-ein-knopf]){color:inherit}
+
+#einstieg p a{position:relative;white-space:nowrap;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+[data-strichtext]{position:relative;white-space:nowrap}
+[data-linkstrich]{position:absolute;left:-2%;bottom:-.42em;width:104%;height:.5em;overflow:visible;fill:#E10600;pointer-events:none;clip-path:inset(-40% 103% -40% -3%);transition:clip-path .3s cubic-bezier(.3,.1,.3,1)}
+[data-ein-cta] [data-linkstrich]{bottom:-.85em;height:.7em}
+:where(html[data-maus]) #einstieg a:hover [data-linkstrich],#einstieg a:focus-visible [data-linkstrich]{clip-path:inset(-40% -3% -40% -3%)}
+
+[data-zug]{position:absolute;display:block;overflow:visible;fill:#E10600;pointer-events:none}
+[data-ein-tafel]{position:relative;margin-top:calc(var(--k)*1)}
+[data-hantel]{--hh:calc(var(--k)*8);position:absolute;left:calc(var(--k)*36.5);top:calc(var(--k)*9.5);height:var(--hh);width:calc(var(--hh)*3.125)}
+[data-hantel] [data-zug="stange"]{min-width:calc(50vw - var(--k)*8)}
+[data-kasten]{position:absolute;top:0;right:0;display:block;width:calc(var(--k)*2 + 1px);height:calc(var(--k)*2 + 1px);border:1.5px solid #050506}
+[data-kasten] [data-zug]{left:1.5%;top:-39%;width:140%;height:140%}
+
+[data-ein-plan]{width:calc(var(--k)*var(--n));margin:calc(var(--k)*3) 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:calc(var(--k)*2)}
+[data-ein-plan] li{position:relative;display:grid;grid-template-columns:calc(var(--k)*2) minmax(0,1fr);grid-template-rows:calc(var(--k)*2) auto;border-top:2px solid #050506;margin-top:-1px;-webkit-tap-highlight-color:transparent}
+[data-stift] [data-ein-plan] li{cursor:pointer}
+[data-ein-plan] li>span{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;line-height:calc(var(--k)*2);color:#4A4A50}
+[data-ein-plan] h3{margin:0;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:calc(var(--k)*1.85);line-height:calc(var(--k)*2);text-transform:uppercase;white-space:nowrap}
+#einstieg [data-ein-plan] p{grid-column:2;padding-top:calc(var(--k)*.4);line-height:max(24px,var(--k))}
+body[data-sub] [data-ein-plan]{margin-top:0}
+
+[data-ein-frauen]{--rand:max(clamp(18px,4vw,64px),calc(50vw - 750px));--foto:calc(var(--rand) + var(--k)*24);
+  display:grid;grid-template-columns:var(--foto) calc(var(--k)*27);column-gap:max(calc(var(--k)*4),calc(var(--foto)*.109 + var(--k)*.75));align-items:stretch;margin:calc(var(--k)*3) 0 0 calc(-1*var(--rand))}
+@supports (width:round(down,100%,1px)){[data-ein-frauen]{column-gap:round(up,max(var(--k)*4,var(--foto)*.109 + var(--k)*.75),var(--k))}}
+[data-ein-frauen] figure{position:relative;margin:0;min-height:max(calc(var(--k)*27),calc(var(--foto)*.72))}
+[data-ein-bild]{position:absolute;inset:0;overflow:hidden;background:#0E0E11}
+[data-ein-bild] img{display:block;width:100%;height:100%;object-fit:cover}
+[data-ein-frauen] figcaption{position:absolute;left:0;bottom:0;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#F2EFEA;background:rgba(5,5,6,.66);padding:6px 10px}
+[data-latzug] img{position:absolute;left:0;top:0;width:112.994%!important;height:auto!important;max-width:none;margin-top:-10.5%;aspect-ratio:4/5;object-fit:fill!important}
+[data-latzug] [data-stange]{z-index:-1;clip-path:polygon(87.67% 39.31%,88.17% 39.49%,93.21% 42.00%,94.00% 42.54%,94.37% 42.43%,94.76% 42.37%,95.15% 42.35%,95.55% 42.37%,95.93% 42.44%,96.30% 42.56%,96.64% 42.71%,96.96% 42.91%,97.23% 43.14%,97.46% 43.39%,97.64% 43.68%,97.76% 43.98%,97.83% 44.29%,97.85% 44.60%,97.80% 44.92%,97.70% 45.22%,97.55% 45.51%,97.34% 45.78%,97.09% 46.03%,96.80% 46.24%,96.47% 46.41%,96.11% 46.55%,95.73% 46.64%,95.34% 46.69%,94.94% 46.69%,94.55% 46.64%,94.17% 46.55%,93.81% 46.42%,93.48% 46.25%,93.19% 46.04%,92.93% 45.79%,92.73% 45.53%,92.57% 45.24%,92.47% 44.93%,92.42% 44.62%,92.43% 44.30%,88.33% 42.53%,87.67% 42.20%)}
+[data-ein-text]{--vh:5;--zl:6;padding:calc(var(--k)*1) 0 calc(var(--k)*2)}
+[data-ein-text] h2>span{margin-left:.07em} #einstieg [data-ein-text] h2+p{margin-top:calc(var(--k)*2.6);max-width:54ch}
+[data-ein-cta]{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:calc(var(--k)*1.25)}
+[data-ein-cta] a{display:inline-flex;align-items:center;gap:12px;min-height:48px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;color:#050506}
+[data-ein-cta] a[data-ein-knopf]{padding:0 28px;min-height:54px;background:#E10600 linear-gradient(#050506,#050506) 0 0/0% 100% no-repeat;color:#fff;transition:background-size .5s cubic-bezier(.16,1,.3,1)}
+:where(html[data-maus]) [data-ein-cta] a[data-ein-knopf]:hover{background-size:100% 100%;color:#fff}
+
+[data-ein-frage]{margin-top:calc(var(--k)*1.75)}
+#einstieg [data-ein-hinweis]{margin-top:4px;font-size:16px}
+[data-ein-wahl]{--feld:max(var(--k)*2,48px);margin:calc(var(--k)*.6) 0 0;padding:0;list-style:none;border-top:2px solid #050506}
+[data-ein-wahl] label{position:relative;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:0 var(--k);align-items:center;min-height:var(--feld);padding-left:calc(var(--feld) + 24px);border-bottom:1px solid var(--linie);cursor:pointer;-webkit-tap-highlight-color:transparent}
+[data-ein-wahl] input{position:absolute;left:0;top:0;width:var(--feld);height:var(--feld);margin:0;opacity:0;cursor:pointer}
+[data-ein-wahl] [data-kasten]{top:-1px;left:0;right:auto;width:calc(var(--feld) + 1px);height:calc(var(--feld) + 1px);pointer-events:none}
+[data-ein-wahl] input:focus-visible~[data-kasten]{outline:2px solid #050506;outline-offset:3px;z-index:1}
+[data-ein-wahl] input:not(:checked)~[data-kasten] [data-zug]{opacity:0}
+[data-ein-wahl] strong{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:800;font-size:clamp(22px,1.9vw,30px);line-height:1;text-transform:uppercase}
+[data-ein-wahl] label>span{font-size:15.5px;line-height:1.5;text-wrap:balance;color:#35353B}
+:where(html[data-maus]) [data-ein-wahl] label:hover [data-kasten],:where(html[data-maus]) [data-stift] [data-ein-plan] li:hover [data-kasten]{background-color:#fff}
+:where(html[data-maus]) [data-ein-wahl] label:hover input:not(:checked)~[data-kasten] [data-zug],:where(html[data-maus]) [data-ein-plan] li[data-weg]:hover [data-kasten] [data-zug]{opacity:.16}
+
+[data-ein-plan] [data-zug][data-weg],[data-hantel] [data-zug][data-weg]{opacity:0;transition:opacity .16s}
+@media (prefers-reduced-motion:no-preference){
+  [data-stift="wartet"] [data-marke] [data-zug]:not([data-da]){visibility:hidden}
+  [data-stift="wartet"] [data-zug="hin"][data-da]{animation:stift-rechts .34s cubic-bezier(.35,.05,.35,1) both}
+  [data-stift="wartet"] [data-zug="her"][data-da]{animation:stift-links .3s cubic-bezier(.3,0,.2,1) both}
+  [data-stift="wartet"] [data-zug="stange"][data-da]{animation:stift-links .38s cubic-bezier(.3,0,.2,1) both}
+  [data-stift="wartet"] [data-zug="ring"][data-da]{animation:stift-runter .12s linear both}
+  [data-stift="wartet"] [data-zug="scheibe"][data-da]{animation:stift-runter .24s cubic-bezier(.5,0,.6,1) both}
+  [data-stift="wartet"] [data-zug="haken"][data-da],[data-ein-wahl] input:checked~[data-kasten] [data-zug]{animation:stift-haken .3s linear both}
+  [data-stift="wartet"] [data-zug="kreis"] mask path{stroke-dasharray:1 2;stroke-dashoffset:1.01}
+  [data-stift="wartet"] [data-zug="kreis"][data-da] mask path{animation:stift-kreis .85s cubic-bezier(.4,.1,.3,1) both}
+  [data-stift] [data-zug][data-sofort],[data-stift] [data-sofort] mask path{animation-duration:.001s!important}
+  [data-stift="wartet"] [data-latzug]:not([data-da]) [data-stange]{transform:translate(-10%,-4.9%)}
+  [data-latzug][data-da] [data-stange]{transition:transform .7s cubic-bezier(.16,1,.3,1) .15s}
+}
+@keyframes stift-rechts{from{clip-path:inset(-20% 102% -20% -2%)}to{clip-path:inset(-20% -2% -20% -2%)}}
+@keyframes stift-links{from{clip-path:inset(-20% -2% -20% 102%)}to{clip-path:inset(-20% -2% -20% -2%)}}
+@keyframes stift-runter{from{clip-path:inset(-2% -10% 102% -10%)}to{clip-path:inset(-2% -10% -2% -10%)}}
+@keyframes stift-haken{0%{clip-path:inset(-10% 100% -10% -2%);animation-timing-function:cubic-bezier(.4,0,.5,1)}38%{clip-path:inset(-10% 71% -10% -2%)}48%{clip-path:inset(-10% 69% -10% -2%);animation-timing-function:cubic-bezier(.3,.2,.2,1)}100%{clip-path:inset(-10% -2% -10% -2%)}}
+@keyframes stift-kreis{from{stroke-dashoffset:1.01}to{stroke-dashoffset:0}}
+
+@media (min-width:901px) and (max-width:1199px){
+  #einstieg [data-ein-plan] p{grid-column:1/-1}
+  [data-ein-wahl] label{grid-template-columns:minmax(0,1fr);align-content:center;gap:4px;min-height:72px;padding-top:8px;padding-bottom:8px}
+  [data-ein-cta]{gap:8px 20px}
+  [data-ein-cta] a{letter-spacing:.1em}
+  [data-ein-cta] a[data-ein-knopf]{padding:0 18px}
+}
+
+[data-hero-after]>div:last-child{line-height:.98!important}
+
+[data-hero-sec]{height:170vh!important}
+[data-areas]{height:250vh!important}
+#haltung{padding:clamp(80px,9vw,140px) clamp(18px,4vw,64px) 0}
+[data-mehr]{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;text-decoration:underline;text-decoration-color:#E10600;text-decoration-thickness:1px;text-underline-offset:7px}
+[data-st-label]{display:flex;align-items:center;gap:14px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.26em;color:#9A9AA2}
+[data-st-label]>span{display:block;flex:0 0 auto;width:28px;height:1px;background:#E10600}
+[data-st-text] h2,[data-st-kopf] h2{margin:clamp(18px,2.2vw,32px) 0 0;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(50px,7vw,122px);line-height:.96;text-transform:uppercase;color:#F2EFEA}
+[data-st-text] h2>span,[data-st-kopf] h2>span{color:#E10600}
+[data-st-text] h2>span{display:block}
+[data-st-text] p,[data-st-kopf] p{margin:0;max-width:52ch;font-size:clamp(16px,1.2vw,18.5px);line-height:1.7;color:#C4C4CA;text-wrap:pretty}
+[data-st-team]{max-width:1500px;margin:0 auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,90px);align-items:center}
+[data-st-team] figure{margin:0;aspect-ratio:4/5;overflow:hidden;background:#0E0E11}
+[data-st-team] img,[data-st-bilder] img,[data-tr-bereiche] img{width:100%;height:100%;object-fit:cover;display:block}
+[data-st-text] p{margin-top:clamp(18px,2vw,28px)}
+[data-st-zahlen]{margin:clamp(24px,2.8vw,40px) 0 clamp(12px,1.4vw,20px);padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12)}
+[data-st-zahlen] li{padding:18px 0}
+[data-st-zahlen] li+li{padding-left:clamp(12px,1.6vw,24px);border-left:1px solid rgba(255,255,255,.12)}
+[data-st-zahlen] strong{display:block;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(32px,3.6vw,58px);line-height:1;color:#F2EFEA;white-space:nowrap}
+[data-st-zahlen] i{font-style:normal;color:#E10600}
+[data-st-zahlen] span{display:block;margin-top:6px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#9A9AA2}
+
+[data-st-halle]{max-width:1628px;margin:0 auto;padding:clamp(72px,8vw,130px) clamp(18px,4vw,64px) clamp(40px,4vw,64px)}
+[data-st-kopf]{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:24px clamp(28px,5vw,90px);align-items:end}
+[data-st-bilder]{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(8px,1vw,14px);margin-top:clamp(28px,3.4vw,54px)}
+[data-st-bilder] figure{margin:0;height:clamp(300px,34vw,540px);overflow:hidden;background:#0E0E11}
+[data-st-links]{display:flex;flex-wrap:wrap;gap:0 30px;margin-top:clamp(10px,1vw,16px)}
+
+#preise:has([data-st-preis]){scroll-margin-top:100vh;scroll-margin-top:100dvh}
+[data-wipe-preise]{align-self:stretch;margin-top:clamp(20px,3vh,44px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(5,5,6,.4);border-bottom:1px solid rgba(5,5,6,.4)}
+[data-wipe-preise] a{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:clamp(14px,2.2vh,24px) clamp(14px,1.6vw,26px);color:#050506;text-align:left;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(28px,2.6vw,44px);line-height:1;text-transform:uppercase}
+[data-wipe-preise] a:first-child{padding-left:0}
+[data-wipe-preise] p{grid-column:1/-1;margin:0;padding:12px 0;border-top:1px solid rgba(5,5,6,.4);font-size:15px;line-height:1.4;color:#fff;text-align:left}
+[data-wipe-preise] a+a{border-left:1px solid rgba(5,5,6,.4)}
+[data-wipe-preise] strong{font-weight:900;text-align:right;white-space:nowrap}
+[data-wipe-preise] small{display:block;margin-top:7px;font-family:'Schibsted Grotesk',system-ui,sans-serif;font-weight:500;font-size:14px;line-height:1.3;text-transform:none;color:#fff}
+[data-wipe-preise] i{font-family:'IBM Plex Mono',monospace;font-style:normal;font-weight:500;font-size:16px}
+:where(html[data-maus]) [data-wipe-preise] a:hover{color:#fff}
+[data-st-preis]{max-width:1628px;margin:0 auto;padding:clamp(26px,3vw,44px) clamp(18px,4vw,64px) clamp(48px,5vw,80px);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:22px 48px}
+[data-st-preis] p{flex:1 1 420px;margin:0;max-width:68ch;font-size:clamp(16px,1.15vw,17.5px);line-height:1.65;color:#fff;text-wrap:pretty}
+
+[data-tr-bereiche]{max-width:1500px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,32px)}
+[data-tr-bereiche] figure{margin:0;aspect-ratio:4/5;overflow:hidden;background:#0E0E11}
+[data-tr-bereiche] h2{margin:clamp(16px,1.6vw,24px) 0 0;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(38px,4vw,66px);line-height:.96;text-transform:uppercase;color:#F2EFEA}
+[data-tr-bereiche] p{margin:10px 0 0;max-width:42ch;font-size:16px;line-height:1.65;color:#C4C4CA;text-wrap:pretty}
+
+body[data-sub] #ausstattung>div[style*="max-width:1500px"],#loslegen>div[style*="max-width:1500px"]{max-width:1628px!important}
+[data-gebuehr]{order:-1;flex:1 1 100%;font-size:15px;line-height:1.6;color:#C4C4CA}
+
+@media (min-width:901px){
+  [data-wipe-preise]{opacity:1!important}
+  [data-gal] [data-span="3"]{aspect-ratio:auto!important}     body[data-sub] #ausstattung div:has(>[data-eq-card]){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media (min-width:1200px){
+  [data-leistungen]{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media (min-width:901px) and (max-width:1279px){
+  #kontakt [data-kv] [data-zeit]{font-size:clamp(24px,2.5vw,30px)!important;white-space:nowrap}
+  #kontakt [data-kv] [data-text]{font-size:10.5px;letter-spacing:.02em;white-space:nowrap}
+  [data-red-facts]{font-size:10px!important;letter-spacing:.1em!important;white-space:nowrap}
+}
+@media (min-width:901px) and (min-height:621px) and (max-height:760px){
+  [data-red] p{display:block!important}
+}
+@media (max-width:900px){
+  [data-hero-sec]{height:210vh!important}   [data-st-team],[data-st-kopf],[data-tr-bereiche]{grid-template-columns:minmax(0,1fr)}
+  [data-st-team]{gap:26px}
+  [data-st-team] figure{aspect-ratio:1/1}
+  [data-st-team] img{object-position:50% 12%}
+  [data-st-text] h2,[data-st-kopf] h2{font-size:clamp(44px,14vw,88px)}
+  [data-st-zahlen] li{padding:14px 0}
+  [data-st-halle]{padding-top:56px;padding-bottom:20px}
+  [data-st-bilder]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-st-bilder] figure{height:auto;aspect-ratio:4/3}
+  [data-st-bilder] figure:first-child{grid-column:1/-1;aspect-ratio:3/2}
+  [data-wipe-preise]{grid-template-columns:minmax(0,1fr);margin-top:26px}
+  [data-wipe-preise] a,[data-wipe-preise] a:first-child{padding:13px 0;font-size:30px}
+  [data-wipe-preise] a+a{border-left:0;border-top:1px solid rgba(5,5,6,.4)}
+  [data-st-preis]{padding-top:0;padding-bottom:44px}
+  [data-st-preis]>a{flex:1 1 100%;justify-content:center}
+  [data-tr-bereiche]{gap:36px}
+    #kontakt [data-kv]{grid-template-columns:96px minmax(0,1fr)!important;gap:14px!important}
+  #kontakt [data-kv]>span:first-child{font-size:10.5px!important;letter-spacing:.02em!important}
+  #kontakt [data-kv] [data-zeit]{font-size:min(28px,6.8vw)!important;white-space:nowrap}
+  #kontakt [data-kv] [data-text]{letter-spacing:.06em}
+  #haltung>[data-marquee]{margin-top:36px!important}
+  footer>div:first-child{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:26px 18px!important}
+  footer>div:first-child>div:first-child,footer>div:first-child>div:last-child{grid-column:1/-1}
+  [data-tr-bereiche] figure{aspect-ratio:3/2}
+}
+
+@media (max-width:500px){
+    [data-stats]>div{padding:14px 10px!important}
+  [data-stats]>div>div:first-child{font-size:27px!important}
+  [data-stats]>div>div:last-child{letter-spacing:.06em!important}
+}
+@media (max-width:359px){
+  body[data-sub] [data-legal] h1{font-size:50px!important}   [data-map-box][data-karte="aus"]{aspect-ratio:auto!important;height:300px}
+  [data-areas-grid] [data-area-count]{display:none!important}
+}
+@media (max-width:900px) and (orientation:landscape) and (max-height:500px){
+  [data-wipe]{padding-top:88px!important;justify-content:flex-start!important}
+  [data-wipe-label]{display:none!important}
+  [data-wipe-title]{margin-top:0!important;font-size:min(9vw,52px)!important}
+  [data-wipe-preise]{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
+  [data-wipe-preise] a,[data-wipe-preise] a:first-child{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 12px;font-size:22px}
+  [data-wipe-preise] a:first-child{padding-left:0}
+  [data-wipe-preise] a+a{border-top:0;border-left:1px solid rgba(5,5,6,.4)}
+  [data-wipe-preise] small{margin-top:4px;font-size:12px}
+  [data-wipe-preise] i{display:none}
+  [data-wipe-preise] p{padding:8px 0;font-size:13px}
+}
+
+[data-bio-mono]{container-type:inline-size;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background-color:#0E0E11;background-image:linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(180deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:25% 20%}
+[data-bio-mono] span{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:62cqw;line-height:1;color:#E10600}
+@media (max-width:900px){
+    #einstieg{--n:19;--vh:4;--zl:5;--k:14px;padding:calc(var(--k)*2.5) 18px 0;scroll-margin-top:34px}
+  @media (min-width:378px){#einstieg{--k:18px}}
+  @supports (width:round(down,100%,1px)){#einstieg{--k:round(down,min((100vw - 36px)/19,28px),1px)}}
+  #einstieg br[data-schmal]{display:inline}
+  [data-ein-tafel]{margin-top:var(--k)}
+  [data-hantel]{--hh:calc(var(--k)*4.6);left:calc(var(--k)*12.2);top:calc(var(--k)*5.7)}
+  [data-hantel] [data-zug="stange"]{min-width:calc(100vw - 18px - var(--k)*12)}
+  [data-ein-plan]{width:auto;grid-template-columns:minmax(0,1fr);margin-top:calc(var(--k)*2)}
+  [data-ein-plan] li{border-top:0;margin:0;padding-bottom:calc(var(--k)*.75);box-shadow:inset 0 1px 0 var(--linie)}
+  [data-ein-plan] li:first-child{box-shadow:inset 0 2px 0 #050506}
+  [data-ein-plan] li:last-child{box-shadow:inset 0 1px 0 var(--linie),0 1px 0 var(--linie)}
+  [data-ein-plan] h3{font-size:calc(var(--k)*1.6)}
+  #einstieg [data-ein-plan] p{padding-top:0}
+  [data-ein-frauen]{--rand:18px;grid-template-columns:minmax(0,1fr);margin:calc(var(--k)*2) -18px 0}
+  [data-ein-frauen] figure{order:1;width:87%;min-height:0;aspect-ratio:1062/860}
+  body[data-sub] [data-ein-frauen] figure{width:100%;aspect-ratio:1/1}
+  [data-ein-text]{display:contents;--vh:3.5;--zl:4.5}
+  #einstieg [data-ein-text]>*{order:3;margin-left:18px;margin-right:18px}
+  #einstieg [data-ein-text]>[data-ein-label]:first-child{order:0;margin-bottom:12px}
+  #einstieg [data-ein-text]>h2{order:2;margin:calc(var(--k)*.5) 18px 0}
+  #einstieg [data-ein-text] h2+p{margin-top:calc(var(--k)*1.9)}
+  [data-ein-wahl] label{grid-template-columns:minmax(0,1fr);align-content:center;gap:4px;min-height:72px;padding-top:8px;padding-bottom:8px}
+  [data-ein-cta]{flex-direction:column;align-items:stretch;gap:6px;margin-top:20px;margin-bottom:36px}
+  [data-ein-cta] a{justify-content:center}
+    @media (orientation:landscape) and (max-height:500px) and (min-width:480px){
+    #einstieg{--k:20px}
+    #einstieg [data-ein-frauen]{grid-template-columns:52% minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:0}
+    #einstieg [data-ein-frauen] figure{grid-area:1/1/4/2;order:0;width:auto;aspect-ratio:auto}
+    #einstieg [data-ein-text]{--vh:2.5;--zl:3.5}
+    #einstieg [data-ein-text]>*{grid-column:1/-1}
+    #einstieg [data-ein-text]>[data-ein-label]:first-child{grid-area:1/2;margin:20px 18px 0 60px}
+    #einstieg [data-ein-text]>h2{grid-area:2/2;margin:10px 18px 0 60px}
+    #einstieg [data-ein-text]>h2+p{grid-area:3/2;margin:28px 18px 20px 60px}
+  }
+}
+
+[data-bio]{max-width:1500px;margin:0 auto;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,90px);align-items:start;border-top:1px solid rgba(255,255,255,.12);padding-top:clamp(60px,8vw,120px)}
+[data-bio-text]{margin-top:clamp(24px,3vw,40px);max-width:60ch}
+[data-bio-text] p{margin:0;font-size:16.5px;line-height:1.75;color:#C4C4CA;text-wrap:pretty}
+[data-bio-text] p:first-child{font-size:clamp(18px,1.5vw,22px);line-height:1.6;color:#F2EFEA}
+[data-bio-text] p+p{margin-top:1.15em}
+[data-bio-weg]{margin:clamp(30px,3.6vw,52px) 0 0;padding:0;list-style:none;border-top:1px solid rgba(255,255,255,.12)}
+[data-bio-weg] li{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:6px 24px;padding:18px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+[data-bio-weg] li>span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#C4C4CA;padding-top:.55em}
+[data-bio-weg] strong{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:800;font-size:clamp(24px,2vw,32px);line-height:1;text-transform:uppercase;color:#F2EFEA}
+[data-bio-weg] p{margin:6px 0 0;font-size:15px;line-height:1.6;color:#9A9AA2}
+[data-bio-bild]{position:sticky;top:110px;margin:0;aspect-ratio:4/5;overflow:hidden;background:#0E0E11}
+[data-bio-bild] img{width:100%;height:100%;object-fit:cover;display:block}
+[data-bio-bild] figcaption{position:absolute;left:12px;bottom:12px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#F2EFEA;background:rgba(5,5,6,.6);padding:5px 8px}
+@media (max-width:900px){
+  [data-bio]{grid-template-columns:minmax(0,1fr);padding-top:36px}
+  [data-bio-bild]{position:relative;top:auto;order:-1;aspect-ratio:1/1}
+  [data-bio-bild]:has([data-bio-mono]){aspect-ratio:16/10}
+  [data-bio-bild] [data-bio-mono] span{font-size:40cqw}
+}
+
 [data-gal]{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(10px,1.2vw,18px)}
 [data-gal] [data-span="6"]{grid-column:span 6}
 [data-gal] [data-span="4"]{grid-column:span 4}
@@ -372,7 +550,6 @@ html:not([data-maus]) a:active,html:not([data-maus]) button:active,html:not([dat
 [data-sent-call]{display:inline-flex;align-items:center;gap:12px;color:#F2EFEA;border:1px solid rgba(255,255,255,.22);padding:15px 22px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;transition:border-color .3s,color .3s}
 [data-if="sent"]>div:focus{outline:none}
 
-/* ---- Rechtsseiten: Text aus den v1-Quellen, Gestaltung im neuen System ---- */
 [data-legal-body] section{margin-bottom:clamp(40px,5vw,64px);scroll-margin-top:100px}
 [data-legal-body] h2{margin:0 0 clamp(16px,2vw,22px);padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.12);font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(32px,3.6vw,56px);line-height:.9;text-transform:uppercase;color:#F2EFEA}
 [data-legal-body] h2 span{font-family:'IBM Plex Mono',monospace;font-weight:400;font-size:11px;letter-spacing:.2em;color:#E10600;vertical-align:middle;margin-right:14px}
@@ -391,19 +568,12 @@ html:not([data-maus]) a:active,html:not([data-maus]) button:active,html:not([dat
 [data-rights]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(18px,3vw,36px);margin-bottom:24px;border-top:1px solid rgba(255,255,255,.12)}
 [data-rights] span{padding:13px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:15px;color:#DCDCE2}
 
-/* Die Hoehen der Klebe-Sektionen kommen seit der Design-Ueberarbeitung aus dem
-   Design selbst: [data-hero-sec] 260 vh, [data-hero-pin] und [data-wipe] je
-   100 dvh, [data-areas-grid] 100 dvh. Sektion in vh (auf iOS die GROESSERE
-   Hoehe), Klebeblock in dvh (<= vh) — der Block kann seine Strecke damit nie
-   ueberwachsen, und er fuellt den sichtbaren Bereich in jedem Zustand der
-   Adressleiste exakt aus. Genau daran hatte meine eigene Fassung gekrankt
-   (Sektion svh, Block dvh). Hier steht deshalb nichts mehr. */
 
-/* ---- Druck ---- */
 @media print{
   [data-nav],[data-overlay],[data-mbar],[data-progress],[data-boot],[data-if="booting"],svg[aria-hidden="true"],video{display:none!important}
   body{background:#fff!important;color:#000!important}
   main{padding-top:0!important}
+  #einstieg [data-kasten] [data-zug]{display:block!important;visibility:visible!important;animation:none!important}
 }
 
 </style>
@@ -414,6 +584,11 @@ html:not([data-maus]) a:active,html:not([data-maus]) button:active,html:not([dat
 [style*="animation"]{animation-delay:0s!important}
 /* Der Öffnungsstatus kommt aus Skript — ohne Skript steht die feste Zeit */
 [data-text="statusText"]::after{content:"TÄGLICH 06 — 24 UHR"}
+/* Der rote Vorhang trägt die Preise — ohne Skript steht er offen */
+[data-wipe]{clip-path:none!important;position:relative!important}
+/* Aufklappbares steht ohne Skript offen */
+[data-faq-body]{max-height:none!important}[data-faq-icon]{display:none!important}
+[data-area-copy]{max-height:none!important;opacity:1!important;margin-top:14px!important}
 </style></noscript>
 </head>
 <body data-sub>
@@ -422,12 +597,12 @@ html:not([data-maus]) a:active,html:not([data-maus]) button:active,html:not([dat
 <div data-if="menu" style="display:none">
 <div data-overlay id="hsk-menu" style="position:fixed;inset:0;z-index:80;background:#050506;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(90px,14vh,150px) clamp(18px,4vw,64px) clamp(28px,5vh,56px);overflow:auto">
   <nav aria-label="Hauptmenü" style="display:flex;flex-direction:column">
-    <a href="./#training" data-on-click="closeMenu" style="display:flex;align-items:baseline;gap:18px;padding:clamp(10px,1.6vh,18px) 0;border-bottom:1px solid rgba(255,255,255,.12);animation:hs-menu .7s cubic-bezier(.16,1,.3,1) .05s both"><span aria-hidden="true" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:#E10600;width:3ch">01</span><span style="font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(44px,8vw,108px);line-height:.9;text-transform:uppercase">Training</span></a>
-    <a href="./#ausstattung" data-on-click="closeMenu" style="display:flex;align-items:baseline;gap:18px;padding:clamp(10px,1.6vh,18px) 0;border-bottom:1px solid rgba(255,255,255,.12);animation:hs-menu .7s cubic-bezier(.16,1,.3,1) .1s both"><span aria-hidden="true" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:#E10600;width:3ch">02</span><span style="font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(44px,8vw,108px);line-height:.9;text-transform:uppercase">Ausstattung</span></a>
-    <a href="./#preise" data-on-click="closeMenu" style="display:flex;align-items:baseline;gap:18px;padding:clamp(10px,1.6vh,18px) 0;border-bottom:1px solid rgba(255,255,255,.12);animation:hs-menu .7s cubic-bezier(.16,1,.3,1) .15s both"><span aria-hidden="true" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:#E10600;width:3ch">03</span><span style="font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(44px,8vw,108px);line-height:.9;text-transform:uppercase">Preise</span></a>
-    <a href="coaching.html" style="display:flex;align-items:baseline;gap:18px;padding:clamp(10px,1.6vh,18px) 0;border-bottom:1px solid rgba(255,255,255,.12);animation:hs-menu .7s cubic-bezier(.16,1,.3,1) .2s both"><span aria-hidden="true" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:#E10600;width:3ch">04</span><span style="font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(44px,8vw,108px);line-height:.9;text-transform:uppercase">Coaching</span></a>
+    <a href="neu-hier.html" style="display:flex;align-items:baseline;gap:18px;padding:clamp(10px,1.6vh,18px) 0;border-bottom:1px solid rgba(255,255,255,.12);animation:hs-menu .7s cubic-bezier(.16,1,.3,1) .05s both"><span aria-hidden="true" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:#E10600;width:3ch">01</span><span style="font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(44px,8vw,108px);line-height:.9;text-transform:uppercase">Neu hier?</span></a>
+    <a href="training.html" style="display:flex;align-items:baseline;gap:18px;padding:clamp(10px,1.6vh,18px) 0;border-bottom:1px solid rgba(255,255,255,.12);animation:hs-menu .7s cubic-bezier(.16,1,.3,1) .10s both"><span aria-hidden="true" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:#E10600;width:3ch">02</span><span style="font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(44px,8vw,108px);line-height:.9;text-transform:uppercase">Training</span></a>
+    <a href="preise.html" style="display:flex;align-items:baseline;gap:18px;padding:clamp(10px,1.6vh,18px) 0;border-bottom:1px solid rgba(255,255,255,.12);animation:hs-menu .7s cubic-bezier(.16,1,.3,1) .15s both"><span aria-hidden="true" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:#E10600;width:3ch">03</span><span style="font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(44px,8vw,108px);line-height:.9;text-transform:uppercase">Preise</span></a>
+    <a href="coaching.html" aria-current="page" style="display:flex;align-items:baseline;gap:18px;padding:clamp(10px,1.6vh,18px) 0;border-bottom:1px solid rgba(255,255,255,.12);animation:hs-menu .7s cubic-bezier(.16,1,.3,1) .20s both"><span aria-hidden="true" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:#E10600;width:3ch">04</span><span style="font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(44px,8vw,108px);line-height:.9;text-transform:uppercase">Coaching</span></a>
     <a href="galerie.html" style="display:flex;align-items:baseline;gap:18px;padding:clamp(10px,1.6vh,18px) 0;border-bottom:1px solid rgba(255,255,255,.12);animation:hs-menu .7s cubic-bezier(.16,1,.3,1) .25s both"><span aria-hidden="true" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:#E10600;width:3ch">05</span><span style="font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(44px,8vw,108px);line-height:.9;text-transform:uppercase">Galerie</span></a>
-    <a href="termine.html" style="display:flex;align-items:baseline;gap:18px;padding:clamp(10px,1.6vh,18px) 0;border-bottom:1px solid rgba(255,255,255,.12);animation:hs-menu .7s cubic-bezier(.16,1,.3,1) .3s both"><span aria-hidden="true" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:#E10600;width:3ch">06</span><span style="font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(44px,8vw,108px);line-height:.9;text-transform:uppercase">Termine</span></a>
+    <a href="termine.html" style="display:flex;align-items:baseline;gap:18px;padding:clamp(10px,1.6vh,18px) 0;border-bottom:1px solid rgba(255,255,255,.12);animation:hs-menu .7s cubic-bezier(.16,1,.3,1) .30s both"><span aria-hidden="true" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:#E10600;width:3ch">06</span><span style="font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(44px,8vw,108px);line-height:.9;text-transform:uppercase">Termine</span></a>
     <a href="./#kontakt" data-on-click="closeMenu" style="display:flex;align-items:baseline;gap:18px;padding:clamp(10px,1.6vh,18px) 0;border-bottom:1px solid rgba(255,255,255,.12);animation:hs-menu .7s cubic-bezier(.16,1,.3,1) .35s both"><span aria-hidden="true" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:#E10600;width:3ch">07</span><span style="font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(44px,8vw,108px);line-height:.9;text-transform:uppercase">Kontakt</span></a>
   </nav>
   <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:18px;margin-top:32px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:#9A9AA2;animation:hs-menu .7s cubic-bezier(.16,1,.3,1) .45s both">
@@ -440,11 +615,11 @@ html:not([data-maus]) a:active,html:not([data-maus]) button:active,html:not([dat
 <header data-nav style="position:fixed;top:0;left:0;right:0;z-index:85;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:clamp(14px,2vw,26px) clamp(18px,4vw,64px);transition:background .5s ease,backdrop-filter .5s ease;animation:hs-in .9s cubic-bezier(.16,1,.3,1) 2.3s both">
   <a href="./" style="display:flex;align-items:center;gap:14px"><img data-nav-logo src="assets/hsk-logo.svg" alt="HSK Performance Center" style="height:22px;width:auto;display:block;filter:brightness(0) invert(1);transition:filter .4s ease"><span data-hide-m style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.28em;color:#F2EFEA">PERFORMANCE CENTER</span></a>
   <nav data-navlinks aria-label="Seitennavigation" style="display:flex;gap:clamp(18px,2.4vw,36px);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase">
-    <a href="./#training" data-on-pointerenter="navHover" data-on-pointerleave="navOut">Training</a><a href="./#ausstattung" data-on-pointerenter="navHover" data-on-pointerleave="navOut">Ausstattung</a><a href="./#preise" data-on-pointerenter="navHover" data-on-pointerleave="navOut">Preise</a><a href="coaching.html" data-on-pointerenter="navHover" data-on-pointerleave="navOut">Coaching</a><a href="./#kontakt" data-on-pointerenter="navHover" data-on-pointerleave="navOut">Kontakt</a>
+    <a href="neu-hier.html" data-on-pointerenter="navHover" data-on-pointerleave="navOut">Neu hier?</a><a href="training.html" data-on-pointerenter="navHover" data-on-pointerleave="navOut">Training</a><a href="preise.html" data-on-pointerenter="navHover" data-on-pointerleave="navOut">Preise</a><a href="coaching.html" aria-current="page" data-on-pointerenter="navHover" data-on-pointerleave="navOut">Coaching</a><a href="galerie.html" data-on-pointerenter="navHover" data-on-pointerleave="navOut">Galerie</a><a href="./#kontakt" data-on-pointerenter="navHover" data-on-pointerleave="navOut">Kontakt</a>
   </nav>
   <div style="display:flex;align-items:center;gap:16px">
     <span data-hide-m data-scrl style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.2em;color:#C4C4CA;min-width:8ch">SCRL 00%</span>
-    <a data-hide-m href="mitglied-werden.html" style="display:inline-flex;align-items:center;gap:10px;background:#050506;color:#fff;padding:12px 20px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;border:1px solid rgba(255,255,255,.2);transition:background .3s,color .3s" data-hh="c1">Probetraining</a>
+    <a data-hide-m href="mitglied-werden.html" style="display:inline-flex;align-items:center;gap:10px;background:#050506;color:#fff;padding:12px 20px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;border:1px solid rgba(255,255,255,.2);transition:background .3s,color .3s" data-hh="c1" data-grund="schwarz" data-fuell="rot">Probetraining</a>
     <button data-burger type="button" aria-label="Menü" aria-expanded="false" aria-controls="hsk-menu" data-on-click="toggleMenu" style="display:none;width:44px;height:44px;align-items:center;justify-content:center;background:transparent;border:1px solid rgba(255,255,255,.3);color:#F2EFEA;cursor:pointer;padding:0"><span style="display:block;width:18px;height:1px;background:#F2EFEA;box-shadow:0 -6px 0 #F2EFEA,0 6px 0 #F2EFEA"></span></button>
   </div>
 </header>
@@ -454,14 +629,14 @@ html:not([data-maus]) a:active,html:not([data-maus]) button:active,html:not([dat
     <div style="display:flex;align-items:center;gap:14px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.26em;color:#9A9AA2;animation:hs-in .9s cubic-bezier(.16,1,.3,1) .1s both"><span style="display:block;width:28px;height:1px;background:#E10600"></span>COACHING — PERSONAL TRAINING</div>
     <h1 style="margin:clamp(22px,3vw,40px) 0 0;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(56px,10vw,170px);line-height:.86;text-transform:uppercase;color:#F2EFEA;max-width:13ch;animation:hs-rise 1s cubic-bezier(.16,1,.3,1) .2s both">Beratung ist hier kein <span style="color:#E10600">Verkaufs&shy;gespräch.</span></h1>
     <div data-two style="display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,90px);margin-top:clamp(44px,5vw,84px);align-items:end;animation:hs-in 1s cubic-bezier(.16,1,.3,1) .4s both">
-      <p style="margin:0;max-width:46ch;font-size:clamp(16px,1.25vw,19px);line-height:1.7;color:#C4C4CA;text-wrap:pretty">Kein Plan von der Stange. Du bekommst eine Strategie, die zu deinem Stand, deinem Ziel und deinem Alltag passt — und jemanden, der sie mit dir durchzieht. Über 25 Jahre Fachexpertise stehen auf der Fläche, nicht im Büro.</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:1px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.12)">
+      <p style="margin:0;max-width:46ch;font-size:clamp(16px,1.25vw,19px);line-height:1.7;color:#C4C4CA;text-wrap:pretty">Du bekommst einen Plan, der zu deinem Stand, deinem Ziel und deinem Alltag passt, und jemanden, der ihn mit dir umsetzt. Ob du zum ersten Mal trainierst oder dich auf einen Wettkampf vorbereitest: Wir fangen da an, wo du stehst.</p>
+      <div data-leistungen style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:1px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.12)">
         <div style="padding:clamp(18px,2vw,26px);background:#050506"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;color:#E10600">01</div><div style="margin-top:12px;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(24px,2.2vw,34px);line-height:.95;text-transform:uppercase">Trainings&shy;planung</div></div>
-        <div style="padding:clamp(18px,2vw,26px);background:#050506"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;color:#E10600">02</div><div style="margin-top:12px;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(24px,2.2vw,34px);line-height:.95;text-transform:uppercase">Wettkampf&shy;vorbereitung</div></div>
+        <div style="padding:clamp(18px,2vw,26px);background:#050506"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;color:#E10600">02</div><div style="margin-top:12px;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(24px,2.2vw,34px);line-height:.95;text-transform:uppercase">Rücken&shy;fitness</div></div>
         <div style="padding:clamp(18px,2vw,26px);background:#050506"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;color:#E10600">03</div><div style="margin-top:12px;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(24px,2.2vw,34px);line-height:.95;text-transform:uppercase">Ernährungs&shy;beratung</div></div>
-        <div style="padding:clamp(18px,2vw,26px);background:#050506"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;color:#E10600">04</div><div style="margin-top:12px;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(24px,2.2vw,34px);line-height:.95;text-transform:uppercase">Körperfett&shy;reduktion</div></div>
-        <div style="padding:clamp(18px,2vw,26px);background:#050506"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;color:#E10600">05</div><div style="margin-top:12px;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(24px,2.2vw,34px);line-height:.95;text-transform:uppercase">Rücken&shy;fitness</div></div>
-        <div style="padding:clamp(18px,2vw,26px);background:#050506"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;color:#E10600">06</div><div style="margin-top:12px;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(24px,2.2vw,34px);line-height:.95;text-transform:uppercase">Technik an Grund&shy;übungen</div></div>
+        <div style="padding:clamp(18px,2vw,26px);background:#050506"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;color:#E10600">04</div><div style="margin-top:12px;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(24px,2.2vw,34px);line-height:.95;text-transform:uppercase">Abnehmen</div></div>
+        <div style="padding:clamp(18px,2vw,26px);background:#050506"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;color:#E10600">05</div><div style="margin-top:12px;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(24px,2.2vw,34px);line-height:.95;text-transform:uppercase">Technik von Anfang an</div></div>
+        <div style="padding:clamp(18px,2vw,26px);background:#050506"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;color:#E10600">06</div><div style="margin-top:12px;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(24px,2.2vw,34px);line-height:.95;text-transform:uppercase">Wettkampf&shy;vorbereitung</div></div>
       </div>
     </div>
   </div>
@@ -469,17 +644,16 @@ html:not([data-maus]) a:active,html:not([data-maus]) button:active,html:not([dat
 
 <section data-screen-label="Der Kopf dahinter" style="position:relative;background:#050506;padding:clamp(80px,10vw,150px) clamp(18px,4vw,64px)">
   <div data-two style="max-width:1500px;margin:0 auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,90px);align-items:center">
-    <figure data-px="-8" style="margin:0;overflow:hidden;aspect-ratio:4/5;background:#0E0E11;position:relative"><img loading="lazy" decoding="async" src="assets/p-mirror.jpg" srcset="assets/p-mirror-720.jpg 720w, assets/p-mirror.jpg 1400w" sizes="(max-width: 900px) 100vw, 50vw" alt="Blick durch die Geräte auf die Racks der Halle" style="width:100%;height:100%;object-fit:cover;display:block"><span style="position:absolute;left:12px;bottom:12px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.22em;color:#F2EFEA;background:rgba(5,5,6,.6);padding:5px 8px">FIG. 03 — DIE FLÄCHE · BRILON</span></figure>
+    <figure data-px="-8" style="margin:0;overflow:hidden;aspect-ratio:4/5;background:#0E0E11;position:relative"><img loading="lazy" decoding="async" src="assets/team.jpg" srcset="assets/team-720.jpg 720w, assets/team.jpg 1440w" sizes="(max-width: 900px) 100vw, 50vw" alt="Steve Brenke und eine Frau, beide im HSK-Hoodie, vor den roten Racks im Studio" style="width:100%;height:100%;object-fit:cover;display:block"><span style="position:absolute;left:12px;bottom:12px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.22em;color:#F2EFEA;background:rgba(5,5,6,.6);padding:5px 8px">STEVE BRENKE (LINKS) · BRILON</span></figure>
     <div>
       <div style="display:flex;align-items:center;gap:14px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.26em;color:#9A9AA2;animation:hs-in .9s cubic-bezier(.16,1,.3,1) both;animation-timeline:view();animation-range:entry 0% cover 18%"><span style="display:block;width:28px;height:1px;background:#E10600"></span>DER KOPF DAHINTER</div>
       <h2 style="margin:clamp(22px,3vw,40px) 0 0;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(52px,7.5vw,130px);line-height:.86;text-transform:uppercase;color:#F2EFEA;animation:hs-rise 1s cubic-bezier(.16,1,.3,1) both;animation-timeline:view();animation-range:entry 4% cover 32%">Steve Brenke<span style="color:#E10600">.</span></h2>
       <div style="margin-top:14px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.24em;color:#C4C4CA">INHABER · TRAINER SEIT 2001</div>
       <blockquote style="margin:clamp(26px,3vw,40px) 0 0;padding-left:24px;border-left:1px solid #E10600;max-width:52ch;font-size:clamp(16px,1.25vw,19px);line-height:1.7;color:#F2EFEA;text-wrap:pretty">„Kein Körper ist gleich. Keine Lebenssituation ist identisch. Deshalb arbeite ich nicht mit Standardplänen oder schnellen Versprechen — Ergebnisse entstehen durch Struktur, Fachwissen und konsequente Umsetzung.“</blockquote>
-      <p style="margin:clamp(22px,2.6vw,34px) 0 0;max-width:56ch;font-size:15.5px;line-height:1.75;color:#C4C4CA;text-wrap:pretty">Seit fast 30 Jahren beschäftigt er sich mit gesundheits- und leistungsorientiertem Training. Mehrfacher Deutscher Meister und Vizeeuropameister im Natural Bodybuilding — Wettkampfsport ohne verbotene Substanzen, ein Anspruch, der bis heute seine Arbeit prägt.</p>
       <div data-stats style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.12);margin-top:clamp(28px,3.2vw,44px)">
         <div style="padding:clamp(16px,2vw,28px);background:#050506"><div style="font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(32px,4vw,64px);line-height:.9">2001</div><div style="margin-top:10px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.2em;color:#9A9AA2">TRAINER SEIT</div></div>
         <div style="padding:clamp(16px,2vw,28px);background:#050506"><div style="font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(32px,4vw,64px);line-height:.9">10.000<span style="color:#E10600">+</span></div><div style="margin-top:10px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.2em;color:#9A9AA2">BEGLEITETE MENSCHEN</div></div>
-        <div style="padding:clamp(16px,2vw,28px);background:#050506"><div style="font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(32px,4vw,64px);line-height:.9">Meister</div><div style="margin-top:10px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.2em;color:#9A9AA2">MEHRFACH DEUTSCHER</div></div>
+        <div style="padding:clamp(16px,2vw,28px);background:#050506"><div style="font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(32px,4vw,64px);line-height:.9">1:1</div><div style="margin-top:10px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.2em;color:#9A9AA2">PERSÖNLICH BETREUT</div></div>
       </div>
       <div style="margin-top:clamp(26px,3vw,40px);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:#9A9AA2;margin-bottom:14px">QUALIFIKATIONEN</div>
       <ul data-quali>
@@ -492,6 +666,26 @@ html:not([data-maus]) a:active,html:not([data-maus]) button:active,html:not([dat
         <li>Profi Natural Bodybuilder</li>
       </ul>
     </div>
+  </div>
+</section>
+
+<section id="biografie" data-screen-label="Biografie" style="position:relative;background:#050506;padding:0 clamp(18px,4vw,64px) clamp(80px,10vw,150px)">
+  <div data-bio>
+    <div>
+      <div style="display:flex;align-items:center;gap:14px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.26em;color:#9A9AA2"><span style="display:block;width:28px;height:1px;background:#E10600"></span>BIOGRAFIE</div>
+      <h2 style="margin:clamp(22px,3vw,40px) 0 0;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(52px,7.5vw,130px);line-height:.86;text-transform:uppercase;color:#F2EFEA">Sein Weg<span style="color:#E10600">.</span></h2>
+      <div data-bio-text>
+        <p>Seit fast 30 Jahren beschäftigt sich Steve Brenke mit Training und Ernährung, seit 2001 arbeitet er als Fitnesstrainer. In dieser Zeit hat er über 10.000 Menschen dabei begleitet, stärker, belastbarer und gesünder zu werden, vom Einsteiger bis zum leistungsorientierten Athleten.</p>
+        <p>Training ist für ihn kein kurzfristiges Projekt, sondern eine Entwicklung über Jahre. Kein Körper ist gleich, keine Lebenssituation identisch. Deshalb gibt es bei ihm keine Standardpläne und keine schnellen Versprechen, sondern Ziele, die auch langfristig erreichbar sind.</p>
+        <p>Sportlich kommt er aus dem Natural Bodybuilding, also aus einem Wettkampfsport ohne verbotene Substanzen. Dieser Anspruch prägt seine Arbeit bis heute.</p>
+      </div>
+      <ol data-bio-weg>
+        <li><span>2001</span><div><strong>Beginn als Trainer</strong><p>Seitdem arbeitet er mit Menschen auf jedem Niveau.</p></div></li>
+        <li><span>Wettkampf</span><div><strong>Natural Bodybuilding</strong><p>Mehrfacher Deutscher Meister und Vizeeuropameister.</p></div></li>
+        <li><span>Heute</span><div><strong>Inhaber in Brilon</strong><p>Er führt das HSK Performance Center und berät persönlich vor Ort.</p></div></li>
+      </ol>
+    </div>
+    <figure data-bio-bild><img loading="lazy" decoding="async" src="assets/steve-portrait.jpg" srcset="assets/steve-portrait-720.jpg 720w, assets/steve-portrait.jpg 1200w" sizes="(max-width: 900px) 100vw, 50vw" alt="Steve Brenke, Inhaber des HSK Performance Center"><figcaption>Steve Brenke · Brilon</figcaption></figure>
   </div>
 </section>
 
@@ -511,11 +705,11 @@ html:not([data-maus]) a:active,html:not([data-maus]) button:active,html:not([dat
       </article>
       <article style="background:#050506;padding:clamp(24px,3vw,44px);display:flex;flex-direction:column;gap:18px;min-height:clamp(220px,22vw,300px);animation:hs-in .9s cubic-bezier(.16,1,.3,1) both;animation-timeline:view();animation-range:entry 0% cover 24%">
         <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:#E10600">02</div>
-        <div><div style="font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(30px,3vw,48px);line-height:.92;text-transform:uppercase">Gespräch</div><p style="margin:14px 0 0;max-width:40ch;font-size:15px;line-height:1.7;color:#9A9AA2;text-wrap:pretty">Ziel, Stand, Alltag, Vorgeschichte. Daraus entsteht eine individuelle Trainingsstrategie mit klarer Progression — kein Standardplan.</p></div>
+        <div><div style="font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(30px,3vw,48px);line-height:.92;text-transform:uppercase">Gespräch</div><p style="margin:14px 0 0;max-width:40ch;font-size:15px;line-height:1.7;color:#9A9AA2;text-wrap:pretty">Ziel, Stand, Alltag, Vorgeschichte. Daraus entsteht dein eigener Plan, kein Standardplan.</p></div>
       </article>
       <article style="background:#0E0E11;padding:clamp(24px,3vw,44px);display:flex;flex-direction:column;gap:18px;min-height:clamp(220px,22vw,300px);animation:hs-in .9s cubic-bezier(.16,1,.3,1) both;animation-timeline:view();animation-range:entry 0% cover 24%">
         <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:#E10600">03</div>
-        <div><div style="font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(30px,3vw,48px);line-height:.92;text-transform:uppercase">Umsetzung</div><p style="margin:14px 0 24px;max-width:40ch;font-size:15px;line-height:1.7;color:#C4C4CA;text-wrap:pretty">Persönliche Einweisung, dann kontinuierliche Anpassung. Fokus auf Leistung, Körperkomposition und Schmerzfreiheit.</p><a href="mitglied-werden.html?ziel=coaching" style="display:inline-flex;align-items:center;gap:12px;background:#E10600;color:#fff;padding:15px 24px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;transition:background .3s,color .3s" data-hh="coaching-1">Coaching anfragen <span aria-hidden="true">→</span></a></div>
+        <div><div style="font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(30px,3vw,48px);line-height:.92;text-transform:uppercase">Umsetzung</div><p style="margin:14px 0 24px;max-width:40ch;font-size:15px;line-height:1.7;color:#C4C4CA;text-wrap:pretty">Persönliche Einweisung, dann passen wir den Plan laufend an. Du merkst, was sich verändert, und weißt immer, was als Nächstes kommt.</p><a href="mitglied-werden.html?ziel=coaching" style="display:inline-flex;align-items:center;gap:12px;background:#E10600;color:#fff;padding:15px 24px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;transition:background .3s,color .3s" data-hh="coaching-1" data-grund="rot" data-fuell="hell">Coaching anfragen <span aria-hidden="true">→</span></a></div>
       </article>
     </div>
   </div>
@@ -529,9 +723,9 @@ html:not([data-maus]) a:active,html:not([data-maus]) button:active,html:not([dat
     </div>
   </div>
   <div style="max-width:1500px;margin:0 auto;padding:clamp(40px,5vw,72px) clamp(18px,4vw,64px);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px 40px">
-    <p style="margin:0;max-width:44ch;font-size:clamp(16px,1.3vw,20px);line-height:1.6;color:#2A0300;text-wrap:pretty">Schreib kurz, was du vorhast. Wir melden uns persönlich und stimmen Probetraining und Mitgliedschaft in Ruhe ab.</p>
+    <p style="margin:0;max-width:44ch;font-size:clamp(16px,1.3vw,20px);line-height:1.6;color:#2A0300;text-wrap:pretty">Schreib kurz, was du dir wünschst. Wir melden uns persönlich und klären alles in Ruhe, auch wenn du noch nicht weißt, wo du anfangen sollst.</p>
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:18px">
-      <a href="mitglied-werden.html" style="display:inline-flex;align-items:center;gap:12px;background:#050506;color:#F2EFEA;padding:18px 30px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;transition:background .3s,color .3s" data-hh="b9">Mitglied werden <span aria-hidden="true">→</span></a>
+      <a href="mitglied-werden.html" style="display:inline-flex;align-items:center;gap:12px;background:#050506;color:#F2EFEA;padding:18px 30px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;transition:background .3s,color .3s" data-hh="b5" data-grund="schwarz" data-fuell="hell">Mitglied werden <span aria-hidden="true">→</span></a>
       <a href="tel:+4916090285812" style="color:#050506;font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;border-bottom:1px solid #050506;padding-bottom:4px">Anrufen: 0160 90285812</a>
     </div>
   </div>
@@ -539,8 +733,8 @@ html:not([data-maus]) a:active,html:not([data-maus]) button:active,html:not([dat
 </main>
 <footer data-screen-label="Footer" style="background:#050506;padding:clamp(50px,6vw,90px) clamp(18px,4vw,64px) clamp(28px,4vw,48px)">
   <div style="max-width:1500px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:clamp(28px,4vw,64px)">
-    <div style="display:flex;flex-direction:column;gap:18px"><img src="assets/hsk-logo.svg" alt="HSK Performance Center" style="height:30px;width:auto;align-self:flex-start"><p style="margin:0;max-width:30ch;font-size:14px;line-height:1.7;color:#9A9AA2">Leistungsorientiertes Fitnessstudio im Hochsauerlandkreis. Qualität statt Masse.</p></div>
-    <div style="display:flex;flex-direction:column;gap:10px;font-size:14.5px"><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.24em;color:#9A9AA2;margin-bottom:6px">SEITE</span><a href="./#training">Training</a><a href="./#ausstattung">Ausstattung</a><a href="./#preise">Preise</a><a href="./#partner">Partner</a><a href="./#faq">FAQ</a><a href="./#kontakt">Standort</a></div>
+    <div style="display:flex;flex-direction:column;gap:18px"><img src="assets/hsk-logo.svg" alt="HSK Performance Center" style="height:30px;width:auto;align-self:flex-start"><p style="margin:0;max-width:30ch;font-size:14px;line-height:1.7;color:#9A9AA2">Dein Fitnessstudio in Brilon. Für den ersten Schritt und alle danach.</p></div>
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:14.5px"><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.24em;color:#9A9AA2;margin-bottom:6px">SEITE</span><a href="neu-hier.html">Neu hier?</a><a href="training.html">Training</a><a href="preise.html">Preise</a><a href="neu-hier.html#faq">Fragen</a><a href="preise.html#partner">Partner</a><a href="./#kontakt">Standort</a></div>
     <div style="display:flex;flex-direction:column;gap:10px;font-size:14.5px"><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.24em;color:#9A9AA2;margin-bottom:6px">MEHR</span><a href="coaching.html">Coaching</a><a href="galerie.html">Galerie</a><a href="termine.html">Termine</a><a href="mitglied-werden.html">Mitglied werden</a><a href="https://www.facebook.com/HSKPerformancecenter/" target="_blank" rel="noopener noreferrer">Facebook ↗</a></div>
     <div style="display:flex;flex-direction:column;gap:10px;font-size:14.5px"><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.24em;color:#9A9AA2;margin-bottom:6px">KONTAKT</span><a href="tel:+4916090285812">0160 90285812</a><a href="mailto:sb@hsk.fitness">sb@hsk.fitness</a><span style="color:#C4C4CA">Strackestraße 22, 59929 Brilon</span></div>
   </div>

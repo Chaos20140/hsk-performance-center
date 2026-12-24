@@ -70,7 +70,7 @@
     bootReel() {
       if (!document.querySelector('[data-reel-layer]')) return; // HSK-PATCH 3b: Unterseiten haben kein Reel
       const base = 'assets/'; // HSK-PATCH 1: Clips aus dem Repo
-      const clips = [['cine-rise', '08 / 10 — KATHEDRALE'], ['cine-descent', '01 / 10 — ABSTIEG'], ['cine-push', '02 / 10 — HALLE'], ['cine-lift', '03 / 10 — KREUZHEBEN'], ['cine-glide', '04 / 10 — SPIEGELWAND'], ['cine-sled', '05 / 10 — SPRINTBAHN'], ['cine-orbit', '06 / 10 — PLATTFORM'], ['cine-plates', '07 / 10 — SCHEIBEN'], ['v-crane', '09 / 10 — WEITE'], ['cine-grip', '10 / 10 — GRIFF']];
+      const clips = [['cine-rise', '08 / 10 — KATHEDRALE'], ['cine-descent', '01 / 10 — ABSTIEG'], ['cine-push', '02 / 10 — HALLE'], ['v-mirror', '03 / 10 — GERÄTE'], ['cine-glide', '04 / 10 — SPIEGELWAND'], ['cine-sled', '05 / 10 — SPRINTBAHN'], ['cine-orbit', '06 / 10 — PLATTFORM'], ['cine-plates', '07 / 10 — SCHEIBEN'], ['v-crane', '09 / 10 — WEITE'], ['v-kettle', '10 / 10 — KETTLEBELLS']];
       // HSK-PATCH 8: Hochkant-Clips auf dem Telefon
       const portrait = !!(window.matchMedia && window.matchMedia('(max-width: 900px) and (orientation: portrait)').matches);
       const mobileClips = [['m-racks', '01 / 04 — RACKS'], ['m-platform', '02 / 04 — PLATTFORM'], ['m-cardio', '03 / 04 — AUSDAUER'], ['m-sprint', '04 / 04 — SPRINTBAHN']];
@@ -324,7 +324,7 @@
       const idx = Math.min(2, Math.floor(p * 3));
       if (idx === this._activeArea) return;
       this._activeArea = idx;
-      const labels = ['03 / 10 — KREUZHEBEN', '05 / 10 — SPRINTBAHN', '07 / 10 — AUSDAUER'];
+      const labels = ['03 / 10 — GERÄTE', '05 / 10 — SPRINTBAHN', '07 / 10 — AUSDAUER'];
       this._qa('[data-area-row]').forEach((row, i) => {
         const on = i === idx;
         const name = row.querySelector('[data-area-name]'), copy = row.querySelector('[data-area-copy]'), barEl = row.querySelector('[data-area-bar]');
@@ -337,7 +337,7 @@
         m.style.opacity = on ? '1' : '0';
         const v = m.querySelector('video');
         if (!v) return;
-        if (on) { if (!v.getAttribute('src')) v.src = v.dataset.src; v.muted = true; v.loop = true; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); v.style.opacity = '1'; }
+        if (on) { if (!v.getAttribute('src')) v.src = (this._mobile && v.dataset.srcMobile) || v.dataset.src; /* HSK-PATCH 34 */ v.muted = true; v.loop = true; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); v.style.opacity = '1'; }
         else if (!v.paused) { v.pause(); }
       });
       this._qa('[data-area-count]').forEach((c) => { c.textContent = '0' + (idx + 1) + ' / 03'; });
@@ -359,11 +359,12 @@
         if (t) t.style.transform = 'none';
         words.forEach((el, i) => { const k = Math.min(1, Math.max(0, (p - (0.42 + i * 0.09)) / 0.3)); const e = 1 - Math.pow(1 - k, 3); el.style.transform = 'translate3d(0,' + ((1 - e) * 110).toFixed(1) + '%,0)'; });
         if (lab) lab.style.opacity = String(Math.min(1, Math.max(0, (p - 0.35) / 0.25)));
-        if (sub) sub.style.opacity = String(Math.min(1, Math.max(0, (p - 0.78) / 0.2)));
+        if (sub) { sub.style.opacity = String(Math.min(1, Math.max(0, (p - 0.78) / 0.2))); sub.style.pointerEvents = p > 0.88 ? '' : 'none'; } // HSK-PATCH 36
       } else {
         w.style.clipPath = 'inset(' + ((1 - q) * 100).toFixed(2) + '% 0 0 0)';
         if (t) t.style.transform = 'translate3d(0,' + ((1 - q) * 60).toFixed(1) + 'px,0)';
         words.forEach((el) => { el.style.transform = 'none'; });
+        if (sub) sub.style.pointerEvents = ''; // HSK-PATCH 36b
         if (lab) lab.style.opacity = '1';
       }
     }
@@ -402,7 +403,7 @@
           if (!sec) return;
           const vh = window.innerHeight, top = sec.getBoundingClientRect().top + window.scrollY;
           const span = sec.offsetHeight - vh;
-          window.scrollTo({ top: top + span * (i / 3 + 0.08), behavior: 'smooth' });
+          window.scrollTo({ top: top + span * (i / 3 + 0.08), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); // HSK-PATCH 35
         },
         toggleFaq: (e) => {
           const head = e.currentTarget, body = head.nextElementSibling, icon = head.querySelector('[data-faq-icon]');
@@ -444,9 +445,17 @@
   function armMap(block) {
     var frame = block.querySelector('[data-map-frame]');
     if (!frame) return;
-    if (!frame.getAttribute('src')) frame.setAttribute('src', frame.getAttribute('data-src'));
-    var wrap = frame.parentElement;
+    var wrap = frame.closest('[data-map-box]');
     if (!wrap || wrap.querySelector('[data-map-open]')) return;
+    /* Erst Ladeanzeige, dann Karte und Marke gemeinsam. „load" meldet das
+       iframe, sobald Google steht; die Kacheln kommen kurz danach einzeln als
+       Quadrate herein — dieser Moment bleibt hinter der Ladeanzeige. */
+    wrap.setAttribute('data-karte', 'laedt');
+    frame.addEventListener('load', function () {
+      if (!frame.getAttribute('src')) return;
+      setTimeout(function () { wrap.setAttribute('data-karte', 'da'); }, 900);
+    });
+    if (!frame.getAttribute('src')) frame.setAttribute('src', frame.getAttribute('data-src'));
     var ziel = 'Strackestraße 22, 59929 Brilon';
     var apple = false;
     try { apple = /Apple/.test(navigator.vendor || ''); } catch (e) {}
@@ -596,6 +605,7 @@
      Bestätigungsfeld, damit ein fehlendes Mailprogramm keine Sackgasse ist.
      Nichts wird gespeichert, nichts wird an Dritte gesendet. */
   var FORM_MODE = "mailto";
+  var WOMIT = {"ruecken":"Rücken & Haltung","abnehmen":"Abnehmen","kraft":"Kraft aufbauen","wieder":"Wieder einsteigen"};
   var MAIL_TO = 'sb@hsk.fitness';
 
   function draft(form) {
@@ -630,6 +640,14 @@
         }
       }
     } catch (e) {}
+    // Angekreuztes von neu-hier.html (#womit=ruecken,kraft). Steht bewusst hinter der
+    // Raute, so geht es an keinen Server. Übernommen werden nur bekannte Kürzel.
+    var msg = form.elements.msg, wahl = /^#womit=([a-z,]{1,60})$/.exec(location.hash);
+    if (msg && !msg.value && wahl) {
+      var worte = wahl[1].split(',').filter(function (k, i, a) { return Object.prototype.hasOwnProperty.call(WOMIT, k) && a.indexOf(k) === i; })
+        .map(function (k) { return WOMIT[k]; });
+      if (worte.length) msg.value = 'Anfangen möchte ich mit: ' + worte.join(', ') + '.';
+    }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (typeof form.reportValidity === 'function' && !form.reportValidity()) return;
@@ -645,7 +663,7 @@
         // Statusmeldung für Hilfstechnik + Fokus, der sonst mit dem Formular verschwände
         box.setAttribute('role', 'status'); box.setAttribute('tabindex', '-1');
         try { box.focus({ preventScroll: true }); } catch (err) {}
-        if (box.scrollIntoView) box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        if (box.scrollIntoView) box.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       }
       // dem Bestätigungsfeld einen Moment zum Zeichnen lassen, bevor das
       // Mailprogramm den Fokus nimmt
@@ -653,11 +671,164 @@
     });
   }
 
+  /* Kopfleiste über der hellen Sektion „Neu hier?" deckend schalten */
+  function hellWaechter() {
+    var hell = document.getElementById('einstieg');
+    if (!hell || !window.IntersectionObserver) return;
+    new IntersectionObserver(function (e) {
+      document.documentElement.toggleAttribute('data-hell', e[e.length - 1].isIntersecting);
+    }, { rootMargin: '0px 0px -80% 0px' }).observe(hell); // 20 % sind auch im niedrigsten Fenster mehr als die Leiste
+  }
+
+  /* Die drei Preise stehen auf dem roten Vorhang. Wer sie mit der Tastatur
+     ansteuert, bevor der Vorhang offen ist, bekäme einen unsichtbaren Fokus —
+     dann rollt die Seite so weit, dass er ganz offen steht. */
+  function vorhangFokus() {
+    var eq = document.querySelector('[data-eq]'), w = document.querySelector('[data-wipe-preise]');
+    if (!eq || !w) return;
+    w.addEventListener('focusin', function () {
+      var rest = eq.getBoundingClientRect().bottom - window.innerHeight;
+      if (rest > 1) window.scrollBy(0, rest);
+    });
+  }
+
+  /* Menü schließen, wenn man die Seite verlässt (sonst steht es nach „Zurück"
+     offen über der Seite) oder das Gerät so breit dreht, dass es keinen
+     Schließen-Knopf mehr gibt. */
+  function menueWaechter() {
+    function zu() { if (app.state.menu) app.setMenu(false); }
+    window.addEventListener('pagehide', zu);
+    window.addEventListener('resize', function () { if (window.innerWidth > 900) zu(); });
+  }
+
+  /* „Neu hier?": ein roter Stift, ein Zeichen nach dem anderen, zügig genug, dass man
+     auch beim Weiterscrollen noch etwas davon sieht (ganze Folge rund 2 s). Er unterstreicht
+     „fertig", zeichnet eine Hantel, hakt die drei Schritte ab (jeder Haken legt eine
+     Scheibe auf) und kreist „dir." ein. Versteckt wird nie Text, nur die Striche, und
+     auch die erst, wenn hier alles bereit ist: ohne Skript und bei reduzierter
+     Bewegung stehen sie fertig da. */
+  function stift() {
+    var plan = document.getElementById('einstieg');
+    if (!plan) return;
+    var DAUER = { hin: 340, her: 300, stange: 380, ring: 120, haken: 300, scheibe: 240, kreis: 850 };
+    var alle = function (wahl, wo) { return Array.prototype.slice.call((wo || plan).querySelectorAll(wahl)); };
+    var bewegt = !window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window;
+    var warten = [], schreibt = false;
+
+    // Was zu einem Zeichen gehört, in Reihenfolge. Die Scheiben gehören zu den Haken.
+    var marken = alle('[data-marke]').map(function (el, i) {
+      var zuege = alle('[data-zug]:not([data-scheibe])', el);
+      // Die Hantel ragt absichtlich aus dem Bild und wäre nie zu 60 % sichtbar: ihr Ring zählt
+      return { el: el, blick: el.querySelector('[data-zug="ring"]') || el, nr: i, zuege: zuege, dran: !bewegt };
+    });
+    var schritte = marken.filter(function (m) { return m.el.hasAttribute('data-kasten'); });
+    schritte.forEach(function (m, i) {
+      m.li = m.el.parentNode;
+      m.zuege = m.zuege.concat(alle('[data-scheibe="' + (i + 1) + '"]'));
+    });
+
+    function zeichne(m) {
+      var t = 0;
+      m.dran = true;
+      m.zuege.forEach(function (zug) {
+        var art = zug.getAttribute('data-zug');
+        if (t) setTimeout(function () { if (!m.weg) zug.setAttribute('data-da', ''); }, t);
+        else zug.setAttribute('data-da', '');
+        t += m.li ? 120 : DAUER[art]; // die Scheibe fällt fast mit dem Haken
+      });
+      return t;
+    }
+    function weiter() {
+      if (schreibt) return;
+      while (warten.length) {
+        var m = warten.shift(), ort = m.el.getBoundingClientRect();
+        if (m.dran) continue;
+        if (ort.bottom > 72 && ort.top < window.innerHeight) { // 72: Kopfleiste
+          schreibt = true;
+          var dauer = zeichne(m);
+          setTimeout(function () { schreibt = false; weiter(); }, m.li ? 320 : warten.length ? dauer * 0.6 : dauer);
+          return;
+        }
+        // schon vorbeigescrollt: fertig hinstellen, niemand wartet darauf
+        m.zuege.forEach(function (zug) { zug.setAttribute('data-sofort', ''); });
+        zeichne(m);
+      }
+    }
+
+    // Antippen nimmt Haken und Scheibe weg, nochmal antippen zeichnet beides neu.
+    // Reine Spielerei ohne Inhalt, deshalb kein Bedienelement für Vorleseprogramme.
+    schritte.forEach(function (m) {
+      // schnelles Klicken soll umschalten, nicht das Wort markieren
+      m.li.addEventListener('mousedown', function (e) { if (e.detail > 1) e.preventDefault(); });
+      m.li.addEventListener('click', function (e) {
+        if (e.target.closest('a') || String(window.getSelection())) return;
+        if (!m.dran) { zeichne(m); return; }
+        m.weg = !m.weg;
+        m.li.toggleAttribute('data-weg', m.weg);
+        m.zuege.forEach(function (zug) {
+          zug.removeAttribute('data-sofort');
+          zug.toggleAttribute('data-weg', m.weg);
+          if (!m.weg) zug.removeAttribute('data-da');
+        });
+        if (m.weg) return;
+        neuerHaken(m.zuege[0]);
+        m.el.getBoundingClientRect();
+        zeichne(m);
+      });
+    });
+    // Von Hand sieht kein Haken aus wie der letzte
+    function neuerHaken(zug) {
+      var use = zug.querySelector('use'), nr = Number(use.getAttribute('href').slice(-1));
+      use.setAttribute('href', '#stift-haken-' + (nr % 3 + 1));
+    }
+
+    // neu-hier.html: Angekreuztes reist als Kürzel mit zum Formular
+    var felder = alle('[data-ein-wahl] input'), hinweis = plan.querySelector('[data-ein-hinweis]');
+    if (felder.length) {
+      // jeder Weg zum Formular nimmt die Auswahl mit, auch Kopfleiste und untere Leiste
+      var wege = Array.prototype.map.call(document.querySelectorAll('a[href^="mitglied-werden.html"]'), function (a) {
+        return { a: a, ziel: a.getAttribute('href') };
+      });
+      var uebernehmen = function () {
+        var k = felder.filter(function (f) { return f.checked; }).map(function (f) { return f.value; });
+        wege.forEach(function (w) { w.a.setAttribute('href', w.ziel + (k.length ? '#womit=' + k.join(',') : '')); });
+      };
+      felder.forEach(function (f) { f.addEventListener('change', uebernehmen); });
+      window.addEventListener('pageshow', uebernehmen); // nach „Zurück" sind die Kreuze noch da
+      uebernehmen();
+      if (hinweis) hinweis.hidden = false;
+    }
+
+    plan.setAttribute('data-stift', bewegt ? 'wartet' : 'fertig');
+    if (!bewegt) return;
+    var waechter = new IntersectionObserver(function (treffer) {
+      treffer.forEach(function (t) {
+        var foto = t.target.hasAttribute('data-latzug');
+        if (!t.isIntersecting || (!foto && t.intersectionRatio < 0.6)) return;
+        waechter.unobserve(t.target);
+        if (foto) { t.target.setAttribute('data-da', ''); return; }
+        marken.forEach(function (m) { if (m.blick === t.target && !m.dran) warten.push(m); });
+      });
+      warten.sort(function (a, b) { return a.nr - b.nr; });
+      setTimeout(weiter, 160);
+    }, { threshold: [0.25, 0.6], rootMargin: '0px 0px -12% 0px' });
+    // Auf neu-hier.html fährt erst die Überschrift ein, dann kommt der Stift
+    setTimeout(function () {
+      marken.forEach(function (m) { waechter.observe(m.blick); });
+      alle('[data-latzug]').forEach(function (f) { waechter.observe(f); });
+    }, document.body.hasAttribute('data-sub') ? 900 : 0);
+  }
+
   function boot() {
+    menueWaechter();
+    hellWaechter();
+    vorhangFokus();
     wire();
     bootForm();
     app.__render();
     app.componentDidMount();
+    // Zierde zuletzt: geht hier etwas schief, stehen die Striche fertig da und alles andere läuft
+    try { stift(); } catch (e) { document.querySelectorAll('[data-stift]').forEach(function (s) { s.setAttribute('data-stift', 'fertig'); }); }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

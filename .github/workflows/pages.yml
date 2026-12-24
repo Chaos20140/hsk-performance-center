@@ -58,7 +58,7 @@ jobs:
           for f in CLAUDE.md build src .gitignore .gitattributes; do
             if [ -e "_site/$f" ]; then echo "::error::$f must not be published"; exit 1; fi
           done
-          for p in index coaching galerie termine preise mitglied-werden impressum datenschutz 404; do
+          for p in index neu-hier training coaching galerie termine preise mitglied-werden impressum datenschutz 404; do
             test -f "_site/$p.html" || { echo "::error::$p.html missing"; exit 1; }
           done
           test -f _site/assets/js/site.js

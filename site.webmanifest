@@ -1,7 +1,7 @@
 {
   "name": "HSK Performance Center",
   "short_name": "HSK",
-  "description": "Leistungsorientiertes Fitnessstudio in Brilon.",
+  "description": "Dein Fitnessstudio in Brilon, vom ersten Schritt an.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

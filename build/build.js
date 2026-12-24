@@ -25,10 +25,12 @@ must(FORM_MODE === 'mailto' || FORM_MODE === 'demo', 'HSK_FORM_MODE muss mailto 
 /* Eine Quelle für den Standort: strukturierte Daten, Kartenmitte und Route.
    Die Kartenmitte IST die Marke — weichen die Werte auseinander, zeigt der rote
    Punkt auf die falsche Stelle. */
-const GEO = { lat: 51.3956, lng: 8.5681, adresse: 'Strackestraße 22, 59929 Brilon' };
+const GEO = { lat: 51.3947, lng: 8.5647, adresse: 'Strackestraße 22, 59929 Brilon' };
 const read = (p) => fs.readFileSync(p, 'utf8');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const count = (re, s) => (s.match(re) || []).length;
+const TEXTE = require('./texte.js');
+const BIO = JSON.parse(read(path.join(__dirname, 'biografie.json')));
 
 /* ------------------------------------------------------------ transforms */
 
@@ -65,13 +67,22 @@ function important(decls) {
 }
 
 /* style-hover="…" ist ein Design-Host-Feature; support.js kennt es nicht.
-   → data-hh="N" + echte :hover-Regel, nur für Zeigegeräte. */
+   → data-hh="N" + echte :hover-Regel, nur für Zeigegeräte.
+   Dazu zwei Kennzeichen für die Füllung in site.css: data-grund (Grundfarbe des
+   Knopfs) und data-fuell (Farbe, die beim Überfahren hineinfährt). Sie kommen aus
+   dem Inline-Stil, damit ein Knopf auf jeder Seite richtig füllt, egal welche
+   laufende Nummer er dort bekommt. Schwarz mit hellem Rand (Kopfleiste) steht auf
+   dunklem Grund und füllt rot, Schwarz ohne Rand steht auf Rot und füllt hell. */
 function extractHover(html, prefix, counter) {
   const rules = [];
-  html = html.replace(/\s+style-hover="([^"]*)"/g, (_, decls) => {
+  html = html.replace(/\s+style="([^"]*)"\s+style-hover="([^"]*)"/g, (_, st, decls) => {
     const id = prefix + (++counter.n);
     rules.push('[data-hh="' + id + '"]:hover{' + important(decls) + '}');
-    return ' data-hh="' + id + '"';
+    const bg = (st.match(/(?:^|;)background:([^;]+)/) || [])[1];
+    must(!bg || bg === '#E10600' || bg === '#050506', 'button with unexpected background: ' + bg);
+    const grund = !bg ? 'ohne' : bg === '#E10600' ? 'rot' : 'schwarz';
+    const fuell = grund === 'rot' || (grund === 'schwarz' && !/border:1px solid/.test(st)) ? 'hell' : 'rot';
+    return ' style="' + st + '" data-hh="' + id + '" data-grund="' + grund + '" data-fuell="' + fuell + '"';
   });
   must(!/style-hover=/.test(html), 'style-hover leftovers');
   return { html, rules };
@@ -119,6 +130,8 @@ const PAGE_MAP = {
   'Termine.dc.html': 'termine.html',
   'Mitglied werden.dc.html': 'mitglied-werden.html',
   'Preise.dc.html': 'preise.html',
+  'Training.dc.html': 'training.html',     // Bereiche + Geräte, seit Runde 14 nicht mehr auf der Startseite
+  'Neu hier.dc.html': 'neu-hier.html',     // Einstieg, Für Frauen, alle Fragen
   'Impressum.dc.html': 'impressum.html',
   'Datenschutz.dc.html': 'datenschutz.html'
 };
@@ -348,6 +361,51 @@ function build() {
   must(bodyStart > -1, 'no <body>');
   let body = html.slice(bodyStart + 6, html.lastIndexOf('</body>')).trim();
 
+  // ---- Texte für Einsteigerinnen und Einsteiger (build/texte.js) -------------
+  // Zuerst, damit alle folgenden Anker schon den neuen Stand sehen.
+  /* Drei getrennte Navigationen (Kopfleiste, Telefon-Menü, Fuß). Die Startseite
+     zeigt nur noch Ausschnitte, deshalb führen die Punkte direkt auf die Seiten.
+     Die Zeilen des Designs sind die Vorlage, der Inhalt kommt aus texte.js. */
+  {
+    const leiste = cutBlock(body, '<nav data-navlinks', 'nav', 'header nav');
+    const punkte = leiste.block.match(/<a [^>]*>[^<]+<\/a>/g) || [];
+    must(punkte.length === 5, 'Kopfleiste: expected 5 items, got ' + punkte.length);
+    const kopf = leiste.block.slice(0, leiste.block.indexOf('>') + 1);
+    body = body.replace(leiste.block, () => kopf + '\n    ' + TEXTE.NAV.leiste.map(([t, ziel]) =>
+      '<a href="' + ziel + '" onPointerEnter="{{ navHover }}" onPointerLeave="{{ navOut }}">' + t + '</a>').join('') + '\n  </nav>');
+
+    const zeilen = body.match(/^.*<a [^\n]*animation:hs-menu[^\n]*<\/a>.*$/gm) || [];
+    must(zeilen.length === 7 && zeilen[0].indexOf('href="#training" onClick="{{ closeMenu }}"') > -1, 'Menü: expected 7 rows, got ' + zeilen.length);
+    must(/>01<\/span>/.test(zeilen[0]) && />Training<\/span>/.test(zeilen[0]) && / \.05s both/.test(zeilen[0]), 'Menü: template row changed');
+    const reihe = TEXTE.NAV.menue.map(([t, ziel], i) => zeilen[0]
+      .replace('href="#training" onClick="{{ closeMenu }}"', 'href="' + ziel + '"' + (ziel[0] === '#' ? ' onClick="{{ closeMenu }}"' : ''))
+      .replace('>01</span>', '>0' + (i + 1) + '</span>').replace('>Training</span>', '>' + t + '</span>')
+      .replace(' .05s both', ' ' + (0.05 * (i + 1)).toFixed(2).replace(/^0/, '') + 's both')).join('\n');
+    // erst die alten Zeilen weg, dann die neuen hinein: einzelne neue Zeilen sind
+    // wortgleich mit alten und würden sonst selbst ersetzt
+    zeilen.slice(1).forEach((z) => { body = einsetzen(body, z + '\n', ''); });
+    body = einsetzen(body, zeilen[0], reihe);
+
+    const spalte = />SEITE<\/span>((?:<a href="#[a-z]+">[^<]+<\/a>){6})<\/div>/;
+    must(spalte.test(body), 'footer column SEITE not found');
+    body = body.replace(spalte, () => '>SEITE</span>' + TEXTE.NAV.fuss.map(([t, ziel]) => '<a href="' + ziel + '">' + t + '</a>').join('') + '</div>');
+  }
+  for (const [alt, neu, n] of TEXTE.START) {
+    const da = body.split(alt).length - 1;
+    must(da === n, 'texte.js: "' + alt.slice(0, 60) + '" ' + da + 'x statt ' + n + 'x gefunden');
+    body = body.split(alt).join(neu);
+  }
+  // FAQ: die erste Zeile des Designs ist die Vorlage, der Inhalt kommt aus texte.js
+  {
+    const zeile = /      <div style="border-bottom:1px solid rgba\(255,255,255,\.12\)"><div data-faq-head [^\n]*\n/g;
+    const zeilen = body.match(zeile) || [];
+    must(zeilen.length === 6, 'expected 6 FAQ rows in the design, got ' + zeilen.length);
+    const teile = zeilen[0].match(/^([\s\S]*<h3 [^>]*>)[^<]+(<\/h3>[\s\S]*<p [^>]*>)[^<]+(<\/p>[\s\S]*)$/);
+    must(teile, 'FAQ row template not readable');
+    const neu = TEXTE.FAQ.map(([f, a]) => teile[1] + esc(f) + teile[2] + esc(a) + teile[3]).join('');
+    let i = 0;
+    body = body.replace(zeile, () => (i++ ? '' : neu));
+  }
   // ---- Inhaltliche Anker, bevor irgendetwas umgeformt wird -------------------
   // Preis-Karten und Partner-Anfrage tragen ihr Anliegen in den Link — das
   // Formular auf „Mitglied werden" wählt den Eintrag dann vor.
@@ -374,21 +432,26 @@ function build() {
     must(body.indexOf(mapSrc) > -1, 'map iframe src not found');
     body = body.replace(mapSrc, 'data-map-frame data-src="https://www.google.com/maps?ll=' + GEO.lat + ',' + GEO.lng + '&amp;z=16&amp;output=embed"');
     must(!/<iframe[^>]*\ssrc="https/.test(body), 'a third-party iframe still loads on view');
-    // Die rote Marke sitzt in der Kartenmitte, also auf dem Studio. Sie liegt
-    // außerhalb des iframe und bleibt deshalb vom Graufilter unberührt.
-    // Die pulsierenden Ringe in der Kartenmitte bringt das Design selbst mit
-    // (hs-ping) — hier wird nur dafür gesorgt, dass Google keine zweite, graue
-    // Nadel darunter setzt.
-    must(/animation:hs-ping/.test(body), 'design map marker missing');
-    // Auf Wunsch die vertraute Nadel-Form statt des Pfeils. Sie hängt mit ihrer
-    // SPITZE am Kartenmittelpunkt, deshalb der Versatz um die halbe Höhe: im
-    // zentrierten Kasten des Designs läge sonst ihre Mitte auf dem Studio.
-    const pfeil = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="position:relative;animation:hs-pin 2.4s ease-in-out infinite;filter:drop-shadow(0 3px 10px rgba(225,6,0,.65))"><path d="M12 2 L20 21 L12 16.4 L4 21 Z" fill="#FF3B33" stroke="#050506" stroke-width="1.4" stroke-linejoin="round"></path></svg>';
-    must(body.indexOf(pfeil) > -1, 'map arrow not found');
-    body = body.replace(pfeil,
-      '<svg width="24" height="34" viewBox="0 0 24 34" aria-hidden="true" style="position:relative;top:-17px;animation:hs-pin 2.4s ease-in-out infinite;filter:drop-shadow(0 3px 10px rgba(225,6,0,.65))">' +
-      '<path d="M12 0C5.4 0 0 5.4 0 12c0 8.5 10.1 20.3 11.2 21.6.4.5 1.2.5 1.6 0C13.9 32.3 24 20.5 24 12 24 5.4 18.6 0 12 0z" fill="#FF3B33"/>' +
-      '<circle cx="12" cy="12" r="4.3" fill="#050506"/></svg>');
+    // Die Marke des Designs (hs-ping/hs-pin) stand außerhalb der sc-if-Blöcke: sie
+    // lag über dem Einwilligungsfeld und war da, bevor es eine Karte gab. Jetzt
+    // trägt der Kartenrahmen einen Zustand (data-karte: aus → laedt → da), den
+    // armMap() im Shim schaltet; die Marke erscheint erst bei „da". Aussehen und
+    // Bewegung stehen in site.css, ohne filter:drop-shadow auf bewegten Teilen.
+    const rahmen = '<div style="position:relative;aspect-ratio:4/3;background:#0E0E11;border:1px solid rgba(255,255,255,.12);overflow:hidden">';
+    must(count(new RegExp(rahmen.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&'), 'g'), body) === 1, 'map frame not found exactly once');
+    body = body.replace(rahmen, rahmen.replace('<div style', '<div data-map-box data-karte="aus" style'));
+    const marke = /        <div style="position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;[^\n]*\n(?:          <(?:span|svg)[^\n]*\n){3}        <\/div>\n/;
+    must(marke.test(body) && count(/animation:hs-ping/g, body) === 2, 'design map marker not found');
+    body = body.replace(marke, () =>
+      '        <div data-map-laden aria-hidden="true"><span>Karte lädt</span><i></i></div>\n' +
+      '        <div data-map-marke aria-hidden="true"><i data-map-puls></i><i data-map-puls></i>' +
+      '<svg width="30" height="42" viewBox="0 0 30 42"><path d="M15 0C6.7 0 0 6.7 0 15c0 10.4 12.4 24.6 14 26.4.5.6 1.5.6 2 0C17.6 39.600 30 25.400 30 15 30 6.700 23.300 0 15 0z" fill="#E10600"/><circle cx="15" cy="15" r="5.500" fill="#F2EFEA"/></svg>' +
+      '<span data-map-schild>HSK Performance Center</span></div>\n');
+    must(!/hs-ping/.test(body), 'old map marker left');
+    // Koordinaten-Chip: Wert aus GEO, Haken für site.css (deckt Googles Knopf ab)
+    const chip = /<div style="(position:absolute;left:14px;top:14px;[^"]*)">(<span [^>]*><\/span>)51\.3956° N — 8\.5681° E<\/div>/;
+    must(chip.test(body), 'coordinate chip not found');
+    body = body.replace(chip, (_, st, punkt) => '<div data-map-ort style="' + st + '">' + punkt + GEO.lat.toFixed(4) + '° N — ' + GEO.lng.toFixed(4) + '° E</div>');
     // Das Element-Attribut würde die Seiten-Policy aufweichen (volle URL an Google)
     const rp = 'referrerpolicy="no-referrer-when-downgrade"';
     must(body.indexOf(rp) > -1, 'map referrerpolicy not found');
@@ -431,7 +494,7 @@ function build() {
     must(body.indexOf(hdNav) > -1, 'header nav not found');
     body = body.replace(hdNav, '<nav data-navlinks aria-label="Seitennavigation" style=');
     const numRe = /<span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:\.22em;color:#E10600;width:3ch">(\d\d)<\/span>/g;
-    must(count(numRe, body) === 7, 'expected 7 overlay numbers');
+    must(count(numRe, body) === TEXTE.NAV.menue.length, 'overlay numbers do not match texte.js');
     body = body.replace(numRe, '<span aria-hidden="true" style="font-family:\'IBM Plex Mono\',monospace;font-size:11px;letter-spacing:.22em;color:#E10600;width:3ch">$1</span>');
   }
 
@@ -469,29 +532,20 @@ function build() {
   // (Die Laufschrift trägt seit der Design-Überarbeitung selbst `data-marquee`
   //  und wird dort auf dem Telefon randlos gestellt — mein Patch dafür ist weg.)
 
-  // Kennzahlen-Raster (Startseite „2001 / 06–24 / 5,0"): drei Zellen à 85 px
-  // tragen die Werte auf dem Telefon nicht — sie liefen über die Rasterlinien.
-  // Der Haken lässt site.css sie dort einspaltig stellen.
-  {
-    const stats = '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.12);animation:hs-in 1s cubic-bezier(.16,1,.3,1) both;animation-timeline:view();animation-range:entry 0% cover 30%">';
-    must(body.indexOf(stats) > -1, 'stats grid anchor not found');
-    body = body.replace(stats, stats.replace('<div style=', '<div data-stats style='));
-  }
-
   // Tastatur: FAQ-Zeilen und Bereichs-Zeilen sind klickbare <div>s. Sie bekommen
   // Rolle und Fokus; Enter/Leertaste löst in site.js den Klick aus.
   {
     // FAQ: <h3><button aria-expanded aria-controls> — echte Semantik, Tastatur nativ;
     // der Klick blubbert zum Design-Handler auf dem Kopf-<div>.
     const headRe = /<div data-faq-head onClick="\{\{ toggleFaq \}\}" (style="[^"]*")><h3 (style="[^"]*")>([^<]+)<\/h3><span data-faq-icon /g;
-    must(count(headRe, body) === 6, 'expected 6 FAQ heads');
+    must(count(headRe, body) === TEXTE.FAQ.length, 'FAQ heads do not match texte.js');
     let n = 0;
     body = body.replace(headRe, (_, s1, s2, q) => '<div data-faq-head onClick="{{ toggleFaq }}" ' + s1 + '><h3 ' + s2 + '><button type="button" data-faq-btn aria-expanded="false" aria-controls="faq-' + (++n) + '">' + q + '</button></h3><span data-faq-icon aria-hidden="true" ');
     let m = 0;
-    must(count(/<div data-faq-body style=/g, body) === 6, 'expected 6 FAQ bodies');
+    must(count(/<div data-faq-body style=/g, body) === TEXTE.FAQ.length, 'FAQ bodies do not match texte.js');
     body = body.replace(/<div data-faq-body style=/g, () => '<div data-faq-body id="faq-' + (++m) + '" aria-hidden="true" style=');
     // Bereichs-Zeilen: klickbare <div>s bekommen Rolle, Fokus und einen kurzen Namen
-    const names = ['Kraft', 'Athletik', 'Conditioning'];
+    const names = ['Kraft', 'Athletik', 'Ausdauer'];
     const rowRe = /<div data-area-row="(\d)" onClick/g;
     must(count(rowRe, body) === 3, 'expected 3 area rows');
     body = body.replace(rowRe, (_, i) => '<div data-area-row="' + i + '" role="button" tabindex="0" aria-label="Bereich ' + names[+i] + ' anzeigen" onClick');
@@ -525,14 +579,17 @@ function build() {
   const loslegen = cutBlock(body, '<section id="loslegen"', 'section', 'loslegen');
   // (loslegen bleibt in der Startseite und wird zusätzlich als Schlussband der Unterseiten benutzt)
 
-  const sections = body.trim();
-  must(/^<section id="top"/.test(sections) && /<\/section>$/.test(sections), 'landing body is not a clean run of sections');
-  const labels = (sections.match(/data-screen-label="([^"]+)"/g) || []).map(s => s.slice(19, -1));
-  must(labels.join('|') === ['01 Hero', '02 Haltung', '03 Trainingsbereiche', '04 Ausstattung', '05 Preise', '06 Partner', '07 FAQ', '08 Standort', '09 Loslegen'].join('|'),
-    'unexpected section order: ' + labels.join(', '));
+  // „voll" ist das ganze Design; die Startseite nimmt daraus nur Ausschnitte
+  // (startseite()), die Details stehen auf den Unterseiten.
+  const voll = body.trim();
+  must(/^<section id="top"/.test(voll) && /<\/section>$/.test(voll), 'landing body is not a clean run of sections');
+  const namen = (s) => (s.match(/data-screen-label="([^"]+)"/g) || []).map(x => x.slice(19, -1)).join('|');
+  must(namen(voll) === '01 Hero|02 Haltung|03 Trainingsbereiche|04 Ausstattung|05 Preise|06 Partner|07 FAQ|08 Standort|09 Loslegen', 'unexpected design order: ' + namen(voll));
+  const sections = startseite(voll);
+  must(namen(sections) === '01 Hero|02 Haltung|Einstieg|03 Trainingsbereiche|04 Ausstattung|05 Preise|07 FAQ|08 Standort|09 Loslegen', 'unexpected section order: ' + namen(sections));
 
   // Produktions-CSS (Schriften, Fokus, Unterseiten, Rechtsseiten, Druck)
-  const siteCss = read(path.join(__dirname, 'site.css'));
+  const siteCss = read(path.join(__dirname, 'site.css')).replace(/\/\*[\s\S]*?\*\/\n?/g, ''); // Kommentare bleiben in der Quelle: rund 7 KB je Seite
 
   const hoverAll = [];
   const counter = { n: 0 };
@@ -551,8 +608,9 @@ function build() {
   // Gegenprüfung der Design-Mechanik — Zahlen aus dem Original, nicht geraten
   must(count(/data-if="/g, chrome.boot + chrome.overlay + main.html) === 4, 'expected 4 sc-if blocks (booting, menu, mapOn, mapOff)');
   must(count(/data-text="statusText"/g, chrome.overlay + main.html) === 2, 'expected statusText twice');
-  must(count(/data-on-/g, chrome.header + chrome.overlay + main.html) === 37, 'expected 37 event bindings, got ' + count(/data-on-/g, chrome.header + chrome.overlay + main.html));
-  must(counter.n === 9, 'expected 8 style-hover rules + 1 for the reused Loslegen band, got ' + counter.n);
+  must(count(/data-on-/g, chrome.header + chrome.overlay + main.html) === 2 * TEXTE.NAV.leiste.length + 1 + 1 + 3 + 1 + 3,
+    'event bindings: 2 je Punkt der Kopfleiste, Burger, Menü (Kontakt), 3 Bereiche, Karte, 3 Fragen; got ' + count(/data-on-/g, chrome.header + chrome.overlay + main.html));
+  must(counter.n === 5, 'expected 5 style-hover rules (Kopfleiste, Hero, Preise, Loslegen, Kopie des Bands), got ' + counter.n);
   must(count(/<video data-reel-layer/g, main.html) === 2, 'expected 2 reel layers');
   must(/data-src="assets\/cine-rise\.mp4" data-src-mobile="assets\/m-racks\.mp4"/.test(main.html), 'hero clip sources not set');
 
@@ -568,7 +626,7 @@ function build() {
 
   // „Nach oben" meint die aktuelle Seite — auf Unterseiten also nicht die Startseite
   must(chrome.footer.indexOf('href="#top">NACH OBEN') > -1, 'footer "Nach oben" link not found');
-  // Letzte Zeile der Fußzeile: wer die Seite gebaut hat (Wunsch Tolunay, 14.09.2026).
+  // Letzte Zeile der Fußzeile: wer die Seite gebaut hat (seit 14.09.2026).
   // Farbe der Zeile wie die Leiste darüber; der Link bekommt Knochenweiß und das
   // Rot beim Überfahren aus der globalen a-Regel des Designs — wie Impressum daneben.
   // Die Leiste muss das letzte Element sein: die Telefon-Regeln in site.css greifen
@@ -587,7 +645,7 @@ function build() {
 
   function page(meta, opts) {
     const sub = meta.file !== 'index.html';
-    const fix = (s) => sub ? anchorsToIndex(s) : s;
+    const fix = (s) => sub ? anchorsToIndex(s).split('href="' + meta.file + '"').join('href="' + meta.file + '" aria-current="page"') : s;
     const rules = chromeHover.concat(opts.rules || []);
     return '<!DOCTYPE html>\n<html lang="de">\n<head>\n' + head(meta) + '\n<style>\n' +
       '/* --- Design-System (aus dem Claude-Design-Original) --- */\n' + designCss + '\n' +
@@ -600,6 +658,11 @@ function build() {
       '[style*="animation"]{animation-delay:0s!important}\n' +
       '/* Der Öffnungsstatus kommt aus Skript — ohne Skript steht die feste Zeit */\n' +
       '[data-text="statusText"]::after{content:"TÄGLICH 06 — 24 UHR"}\n' +
+      '/* Der rote Vorhang trägt die Preise — ohne Skript steht er offen */\n' +
+      '[data-wipe]{clip-path:none!important;position:relative!important}\n' +
+      '/* Aufklappbares steht ohne Skript offen */\n' +
+      '[data-faq-body]{max-height:none!important}[data-faq-icon]{display:none!important}\n' +
+      '[data-area-copy]{max-height:none!important;opacity:1!important;margin-top:14px!important}\n' +
       '</style></noscript>\n' +
       '</head>\n<body' + (sub ? ' data-sub' : '') + '>\n' +
       '<a data-skip href="#' + (sub ? 'inhalt' : 'haltung') + '">Zum Inhalt springen</a>\n' +
@@ -625,7 +688,7 @@ function build() {
   emit({
     file: 'index.html',
     title: 'HSK Performance Center — Fitnessstudio in Brilon',
-    desc: 'Krafttraining, Personal Training und echte Betreuung in Brilon. Täglich 06–24 Uhr, Strackestraße 22. Probetraining ohne Termin.'
+    desc: 'Fitnessstudio in Brilon für den Einstieg und für Erfahrene: persönliche Einweisung, Personal Training, Probetraining ohne Termin. Täglich 06–24 Uhr.'
   }, { boot: true, main: main.html });
 
   // Unterseiten: eigener Inhalt aus build/pages/, Schlussband aus der Startseite
@@ -639,7 +702,8 @@ function build() {
   };
 
   subPage('coaching.html', 'Coaching & Personal Training — HSK Performance Center',
-    'Personal Training in Brilon: Trainingsplanung, Wettkampfvorbereitung, Ernährungsberatung, Rückenfitness. Steve Brenke, Trainer seit 2001.');
+    'Personal Training in Brilon, auch für den Einstieg: Trainingsplanung, Rückenfitness, Ernährungsberatung. Steve Brenke, Trainer seit 2001.',
+    { pre: renderBiografie });
   subPage('galerie.html', 'Galerie — HSK Performance Center',
     'Die Halle in Brilon: Sprintbahn, Racks, Lifting-Plattformen, Spiegelwand, Umkleiden. Fotos und Clips aus dem Studio.');
   subPage('termine.html', 'Termine — HSK Performance Center',
@@ -647,7 +711,17 @@ function build() {
     { pre: renderTermine });
   subPage('preise.html', 'Preise — HSK Performance Center',
     'Mitgliedschaft ab 49,90 € im Monat: Jahr, Halbjahr oder monatlich kündbar — immer derselbe Umfang. Alle Details, einmalige Gebühr, Tageskarte, Wellhub.',
-    { pre: (s) => s.replace('<!--PREISE-->', () => preiseBlock(sections)) });
+    { pre: (s) => einsetzen(einsetzen(s, '<!--PREISE-->', preiseBlock(voll)), '<!--PARTNER-->', ohneNummer(abschnitt(voll, 'partner'), '06 — PARTNER')) });
+  subPage('training.html', 'Training & Geräte — HSK Performance Center',
+    'Kraft, Athletik und Ausdauer unter einem Dach: geführte Geräte, Racks, Plattformen, eigene Sprintbahn und Laufbänder im Studio in Brilon.',
+    { pre: (s) => trainingSeite(s, voll) });
+  subPage('neu-hier.html', 'Neu hier? Dein Einstieg — HSK Performance Center',
+    'Noch nie trainiert oder lange Pause? So läuft dein Einstieg in Brilon: vorbeikommen, zur Probe trainieren, persönliche Einweisung. Mit Antworten auf die häufigsten Fragen.',
+    { pre: (s) => {
+      const felder = (s.match(/type="checkbox" value="(\w+)"/g) || []).map(x => x.match(/value="(\w+)"/)[1]);
+      must(felder.join() === Object.keys(WOMIT).join(), 'choices on neu-hier.html differ from WOMIT: ' + felder);
+      return einsetzen(stiftEinsetzen(s), '<!--FAQ-->', ohneNummer(abschnitt(voll, 'faq'), '07 — FAQ', 'HÄUFIGE FRAGEN'));
+    } });
   subPage('mitglied-werden.html', 'Mitglied werden — HSK Performance Center',
     'Probetraining oder Mitgliedschaft anfragen. Wir melden uns persönlich — täglich 06–24 Uhr, Strackestraße 22, Brilon.',
     { noBand: true, mbar: false });
@@ -682,6 +756,8 @@ function build() {
     for (const m of out.matchAll(/(?:src|href|poster|data-src|data-src-mobile|data-poster-mobile)="(assets\/[^"#?]+)"/g)) must(fs.existsSync(path.join(OUT, m[1])), p.file + ': missing asset ' + m[1]);
     for (const m of out.matchAll(/href="([a-z0-9-]+\.html)/g)) must(fs.existsSync(path.join(OUT, m[1])), p.file + ': dead page link ' + m[1]);
     must(!/href="index\.html/.test(out), p.file + ': links to index.html instead of ./');
+    must(out.indexOf('STIFT:') < 0, p.file + ': pen placeholder left over');
+    for (const m of out.matchAll(/<use href="#([^"]+)"/g)) must(out.split('id="' + m[1] + '"').length === 2, p.file + ': pen shape missing or doubled: ' + m[1]);
   }
   for (const f of FONT_FILES) must(fs.existsSync(path.join(OUT, 'assets', 'fonts', f)), 'font missing: ' + f);
   // die Clip-Listen des Reels (Desktop + Hochkant) müssen im Repo liegen
@@ -697,6 +773,124 @@ function build() {
   console.log('OK');
 }
 
+/* Steves Porträt aus biografie.json. Ohne Foto steht dort das Monogramm — so
+   sieht das Feld auch dann fertig aus, wenn das Bild noch fehlt. */
+function portraet() {
+  if (!BIO.portrait) return '<div data-bio-mono role="img" aria-label="' + esc(BIO.portraitAlt) + '"><span aria-hidden="true">SB</span></div>';
+  must(/^[a-z0-9-]+\.jpg$/.test(BIO.portrait), 'biografie.json: portrait must be a plain .jpg name');
+  must(fs.existsSync(path.join(OUT, 'assets', BIO.portrait)), 'biografie.json: portrait not in assets/: ' + BIO.portrait);
+  return '<img src="assets/' + BIO.portrait + '" alt="' + esc(BIO.portraitAlt) + '">';
+}
+
+/* ---- Bausteine der Startseite und der Unterseiten ----
+   abschnitt(): eine ganze Sektion aus dem Design. einsetzen(): genau eine Marke
+   ersetzen. ohneNummer(): „06 — PARTNER" trägt auf einer Unterseite keine Nummer. */
+const abschnitt = (voll, id) => cutBlock(voll, '<section id="' + id + '"', 'section', id).block;
+function einsetzen(s, marke, was) {
+  must(s.split(marke).length === 2, 'marker not found exactly once: ' + marke.slice(0, 80));
+  return s.replace(marke, () => was);
+}
+const ohneNummer = (s, alt, neu) => einsetzen(s, alt, neu || alt.replace(/^\d\d — /, ''));
+
+/* ---- „Neu hier?": der rote Trainerstift ----
+   Die Striche sind vorgerechnete Formen (build/stift.js schreibt stift.json).
+   <!--STIFT:name--> in den Inhalten wird hier zum Inline-SVG. Alles Zierde, also
+   aria-hidden; ohne Skript stehen die Striche fertig da. */
+const STIFT = JSON.parse(read(path.join(__dirname, 'stift.json')));
+const WOMIT = { ruecken: 'Rücken & Haltung', abnehmen: 'Abnehmen', kraft: 'Kraft aufbauen', wieder: 'Wieder einsteigen' };
+function stiftEinsetzen(html) {
+  const zu = ' aria-hidden="true" focusable="false">';
+  const kasten = (k) => { const b = STIFT[k].box; return [b[0] - 6, b[1] - 6, b[2] - b[0] + 12, b[3] - b[1] + 12]; };
+  const rund = (x) => +x.toFixed(3);
+  // Striche am Wort: 492 Einheiten = 1em, y = 0 ist die Grundlinie
+  const amWort = (k, innen) => { const v = kasten(k), em = (x) => rund(x / 492) + 'em';
+    return '<svg data-zug="' + k + '" viewBox="' + v.join(' ') + '" style="left:' + em(v[0]) + ';top:calc(var(--grund) + ' + em(v[1]) + ');width:' + em(v[2]) + ';height:' + em(v[3]) + '"' + zu + (innen || '<path d="' + STIFT[k].d + '"/>') + '</svg>'; };
+  // Hantel: Bild 1500 × 480 Einheiten, Mitte y = 0
+  const amBild = (k, attr) => { const v = kasten(k), pz = (x, g) => rund(x / g * 100) + '%';
+    return '<svg data-zug="' + attr + ' viewBox="' + v.join(' ') + '" preserveAspectRatio="none" style="left:' + pz(v[0], 1500) + ';top:' + pz(v[1] + 240, 480) + ';width:' + pz(v[2], 1500) + ';height:' + pz(v[3], 480) + '"' + zu + '<path d="' + STIFT[k].d + '"/></svg>'; };
+  const haken = (n) => '<svg data-zug="haken" viewBox="3 -78 280 280"' + zu + '<use href="#stift-haken-' + n + '"/></svg>';
+  const kv = kasten('kreis');
+  const teile = {
+    vorlage: '<svg data-stift-vorlage width="0" height="0"' + zu + '<defs>' + [1, 2, 3].map(n => '<path id="stift-haken-' + n + '" d="' + STIFT['h' + n].d + '"/>').join('') + '<path id="stift-link" d="' + STIFT.link.d + '"/></defs></svg>',
+    strich: amWort('hin') + amWort('her'),
+    kreis: amWort('kreis', '<mask id="stift-maske" maskUnits="userSpaceOnUse" x="' + kv[0] + '" y="' + kv[1] + '" width="' + kv[2] + '" height="' + kv[3] + '"><path d="' + STIFT.kreis.mitte + '" pathLength="1" fill="none" stroke="#fff" stroke-width="58"/></mask><path mask="url(#stift-maske)" d="' + STIFT.kreis.d + '"/>'),
+    hantel: '<div data-hantel data-marke aria-hidden="true">' + amBild('stange', 'stange"') + amBild('ring', 'ring"') + [1, 2, 3].map(n => amBild('s' + n, 'scheibe" data-scheibe="' + n + '"')).join('') + '</div>',
+    link: '<svg data-linkstrich viewBox="0 0 600 50" preserveAspectRatio="none"' + zu + '<use href="#stift-link"/></svg>'
+  };
+  [1, 2, 3].forEach(n => { teile['haken' + n] = '<i data-kasten data-marke aria-hidden="true">' + haken(n) + '</i>'; teile['feld' + n] = '<i data-kasten aria-hidden="true">' + haken(n) + '</i>'; });
+  return html.replace(/<!--STIFT:(\w+)-->/g, (m, k) => { must(k in teile, 'unknown pen stroke: ' + k); return teile[k]; });
+}
+
+/* Die Startseite (Runde 14: kurz und knapp, nur Ausschnitte der
+   Unterseiten). Hero, Trainingsbereiche und Schlussband kommen unverändert aus dem
+   Design, der Rest aus build/start/*.html. Was hier fehlt, steht vollständig auf
+   training.html, neu-hier.html, preise.html und coaching.html. */
+function startseite(voll) {
+  const teil = (n) => read(path.join(__dirname, 'start', n + '.html')).trim();
+  const haltung = einsetzen(teil('haltung'), '<!--LAUFBAND-->', cutBlock(abschnitt(voll, 'haltung'), '<div data-marquee', 'div', 'marquee').block);
+
+  // Roter Vorhang: trägt jetzt auch die drei Preise, damit dafür keine eigene
+  // Sektion nötig ist. Die Beträge kommen aus den Preiskarten des Designs.
+  const betraege = (abschnitt(voll, 'preise').match(/line-height:\.85">\d+,\d\d</g) || []).map(s => s.match(/\d+,\d\d/)[0]);
+  must(betraege.length === 3, 'expected 3 prices, got ' + betraege.length);
+  const modelle = [['Jahr', '12 Monate Laufzeit', 'jahr'], ['Halbjahr', '6 Monate Laufzeit', 'halbjahr'], ['Monat', 'Monatlich kündbar', 'monat']];
+  let vorhang = cutBlock(abschnitt(voll, 'ausstattung'), '<div data-wipe ', 'div', 'wipe').block;
+  vorhang = vorhang.replace(/<div data-wipe-sub [^\n]*<\/div>/, () => '<div data-wipe-sub data-wipe-preise>' + modelle.map(([n, z, k], i) =>
+    '\n        <a href="Mitglied werden.dc.html?ziel=' + k + '"><span>' + n + '<small>' + z + '</small></span><strong>' + betraege[i] + '&nbsp;€<small>pro Monat</small></strong><i aria-hidden="true">→</i></a>').join('') + '\n        <p>zzgl. einmalig 129,00&nbsp;€ Gebühr</p>\n      </div>');
+  must(abschnitt(voll, 'preise').indexOf('129,00') > -1, 'one-time fee not found in the design');
+  must(count(/data-wipe-sub/g, vorhang) === 1 && count(/\?ziel=/g, vorhang) === 3, 'wipe prices not set');
+  // clip-path nimmt dem verdeckten Teil ohnehin jeden Klick
+  vorhang = einsetzen(vorhang, 'pointer-events:none;', '');
+  vorhang = einsetzen(vorhang, '<div data-wipe-label style', '<h2 data-sr>Preise: Eine Leistung. Drei Laufzeiten.</h2>\n      <div data-wipe-label aria-hidden="true" style');
+  vorhang = einsetzen(vorhang, '<div data-wipe-title style', '<div data-wipe-title aria-hidden="true" style');
+  const ausstattung = einsetzen(teil('ausstattung'), '<!--VORHANG-->', '  ' + vorhang);
+
+  // FAQ: nur die in texte.js markierten Fragen, dazu der Weg zu allen
+  let i = 0;
+  let faq = ohneNummer(abschnitt(voll, 'faq'), '07 — FAQ', '06 — FRAGEN')
+    .replace(/^ *<div style="border-bottom:1px solid rgba\(255,255,255,\.12\)"><div data-faq-head [^\n]*\n/gm, (z) => TEXTE.FAQ[i++][2] ? z : '');
+  must(i === TEXTE.FAQ.length && count(/data-faq-head/g, faq) === 3, 'FAQ rows for the landing: ' + count(/data-faq-head/g, faq));
+  const nummer = /(täglich 06–24 Uhr\.<\/span><\/p>)/;
+  must(count(new RegExp(nummer.source, 'g'), faq) === 1, 'FAQ intro end not found');
+  faq = faq.replace(nummer, '$1\n      <a data-mehr href="Neu hier.dc.html#faq">Alle Fragen <span aria-hidden="true">→</span></a>');
+
+  // Standort: Parken als eine Zeile, der Rest steht in den Fragen
+  let kontakt = ohneNummer(abschnitt(voll, 'kontakt'), '08 — STANDORT', '07 — STANDORT');
+  const parken = /<span style="[^"]*">Kostenfreie Parkplätze auf dem Parkdeck[^<]*<\/span>/;
+  must(parken.test(kontakt), 'parking row not found');
+  kontakt = kontakt.replace(parken, '<span style="font-size:16px;line-height:1.55">Kostenfrei auf dem Parkdeck, Einfahrt Kirchenstraße</span>');
+  // eigener Hook für die Telefon-Regel (Zeile darf neben der Beschriftung nicht umbrechen)
+  kontakt = einsetzen(kontakt, 'font-size:34px;line-height:.9">Täglich', 'font-size:34px;line-height:.9" data-zeit>Täglich');
+  const weg = /\n *<p style="[^"]*">Nur wenige Gehminuten[^<]*<\/p>/;
+  must(weg.test(kontakt), 'closing line of kontakt not found');
+  kontakt = kontakt.replace(weg, '');
+
+  return [abschnitt(voll, 'top'), haltung, stiftEinsetzen(teil('einstieg')), abschnitt(voll, 'training'), ausstattung, teil('preise'), faq, kontakt, abschnitt(voll, 'loslegen')].join('\n\n');
+}
+
+/* training.html: Texte der drei Bereiche und das Geräteraster aus dem Design */
+function trainingSeite(src, voll) {
+  const texte = (abschnitt(voll, 'training').match(/<p data-area-copy [^>]*>[^<]+<\/p>/g) || []).map(p => p.replace(/<[^>]+>/g, ''));
+  must(texte.length === 3, 'expected 3 area texts');
+  ['KRAFT', 'ATHLETIK', 'AUSDAUER'].forEach((k, i) => { src = einsetzen(src, '<!--' + k + '-->', texte[i]); });
+  const eq = abschnitt(voll, 'ausstattung');
+  const inhalt = cutBlock(eq, '<div style="padding:clamp(80px,11vw,170px)', 'div', 'equipment content').block;
+  must(count(/data-eq-card/g, inhalt) === 6, 'expected 6 equipment cards');
+  return einsetzen(src, '<!--AUSSTATTUNG-->', ohneNummer(inhalt, '04 — AUSSTATTUNG'));
+}
+
+/* Biografie auf coaching.html. Text, Stationen und Foto: build/biografie.json */
+function renderBiografie(src) {
+  must(src.indexOf('<!--BIOGRAFIE-->') > -1, 'biografie placeholder not found');
+  must(BIO.absaetze.length && BIO.stationen.length, 'biografie.json is empty');
+  return src.replace('<!--BIOGRAFIE-->', () => `<div data-bio-text>
+        ${BIO.absaetze.map((a) => '<p>' + esc(a) + '</p>').join('\n        ')}
+      </div>
+      <ol data-bio-weg>
+        ${BIO.stationen.map((s) => '<li><span>' + esc(s.wann) + '</span><div><strong>' + esc(s.titel) + '</strong><p>' + esc(s.text) + '</p></div></li>').join('\n        ')}
+      </ol>`).replace('<!--PORTRAET-->', portraet).replace('<!--BIO-TITEL-->', () => esc(BIO.ueberschrift));
+}
+
 /* Preisblock der Startseite (Karten + Leistungen), 1:1 für die Preisseite.
    Der Link „Alle Details" zeigt dort auf sich selbst und wird durch die FAQ ersetzt. */
 function preiseBlock(sections) {
@@ -704,7 +898,7 @@ function preiseBlock(sections) {
   const inner = cutBlock(sec, '<div style="max-width:1500px;margin:0 auto">', 'div', 'preise inner').block;
   const details = '<a href="Preise.dc.html" style="color:#050506;font-family:\'IBM Plex Mono\',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;border-bottom:1px solid #050506;align-self:flex-start;padding-bottom:3px">Alle Details zu den Preisen →</a>';
   must(inner.indexOf(details) > -1, 'price details link not found');
-  return inner.replace(details, () => details.replace('href="Preise.dc.html"', 'href="./#faq"').replace('Alle Details zu den Preisen →', 'Fragen? Kurz geklärt in der FAQ →'));
+  return inner.replace(details, () => details.replace('href="Preise.dc.html"', 'href="Neu hier.dc.html#faq"').replace('Alle Details zu den Preisen →', 'Häufige Fragen →'));
 }
 
 /* Termine — aus build/events.json gerendert. Ein neuer Termin ist ein Eintrag
@@ -763,7 +957,7 @@ function legalPage(srcName, h1, intro, otherHref, otherLabel) {
     // KI-Musterbilder Coach/Empfang werden nicht mehr gezeigt).
     const bild = ' Entsprechende Abbildungen sind auf der Startseite als „Musterbild" gekennzeichnet.';
     must(inner.indexOf(bild) > -1, 'Bildnachweis sentence not found');
-    inner = inner.replace(bild, '');
+    inner = inner.replace(bild, ' Das mit „Symbolfoto“ gekennzeichnete Bild stammt von Pexels (Foto: Tnarg) und wurde nicht in unserem Studio aufgenommen. Weitere Fotos stammen vom Instagram-Kanal des HSK Performance Center.');
   } else {
     // Die Erklärung muss zur Site passen — diese Sätze stehen in der Quelle und werden hier festgenagelt
     const verweise = 'Facebook (Fußbereich, Termine) sowie auf Google Maps bzw. Apple Karten (Kartenbereich)';
@@ -811,6 +1005,11 @@ function patchLogic(js) {
     must(js.indexOf(anchor) > -1, 'patch anchor not found: ' + label);
     js = js.replace(anchor, replacement);
   };
+
+  // 0) Statt Kreuzheben und Kreidehand: Geräte und Kettlebells (Runde 13)
+  patch("['cine-lift', '03 / 10 — KREUZHEBEN']", "['v-mirror', '03 / 10 — GERÄTE']", 'reel lift');
+  patch("['cine-grip', '10 / 10 — GRIFF']", "['v-kettle', '10 / 10 — KETTLEBELLS']", 'reel grip');
+  patch("const labels = ['03 / 10 — KREUZHEBEN',", "const labels = ['03 / 10 — GERÄTE',", 'area labels');
 
   // 1) Clips liegen im Repo, nicht auf der Live-Seite
   patch("const base = 'https://chaos20140.github.io/hsk-performance-center/assets/';",
@@ -918,6 +1117,20 @@ function patchLogic(js) {
   patch("      eqEnter: (e) => {\n        const v = e.currentTarget.querySelector('video');\n        if (!v) return;\n        if (!v.getAttribute('src')) v.src = v.dataset.src;",
         "      eqEnter: (e) => {\n        const v = e.currentTarget.querySelector('video');\n        if (!v) return;\n" +
         "        if (!v.getAttribute('src')) v.src = (this._mobile && v.dataset.srcMobile) || v.dataset.src; // HSK-PATCH 22", 'eqEnter mobile');
+
+  // 34) Dasselbe für die Clips der drei Trainingsbereiche
+  patch("if (on) { if (!v.getAttribute('src')) v.src = v.dataset.src; v.muted = true; v.loop = true;",
+        "if (on) { if (!v.getAttribute('src')) v.src = (this._mobile && v.dataset.srcMobile) || v.dataset.src; /* HSK-PATCH 34 */ v.muted = true; v.loop = true;", 'areasFx mobile');
+
+  // 35) Sanftes Rollen nur, wenn keine reduzierte Bewegung gewünscht ist
+  patch("        window.scrollTo({ top: top + span * (i / 3 + 0.08), behavior: 'smooth' });",
+        "        window.scrollTo({ top: top + span * (i / 3 + 0.08), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); // HSK-PATCH 35", 'goArea motion');
+
+  // 36) Die Preise auf dem Vorhang erst antippbar, wenn man sie sieht
+  patch("      if (sub) sub.style.opacity = String(Math.min(1, Math.max(0, (p - 0.78) / 0.2)));\n",
+        "      if (sub) { sub.style.opacity = String(Math.min(1, Math.max(0, (p - 0.78) / 0.2))); sub.style.pointerEvents = p > 0.88 ? '' : 'none'; } // HSK-PATCH 36\n", 'wipe prices tap');
+  patch("      words.forEach((el) => { el.style.transform = 'none'; });\n",
+        "      words.forEach((el) => { el.style.transform = 'none'; });\n      if (sub) sub.style.pointerEvents = ''; // HSK-PATCH 36b\n", 'wipe prices mouse');
 
   // 13) Pause-Knopf im HUD (WCAG 2.2.2) — ein Nutzerstopp überdauert das Scrollen
   patch("    this.setReelPaused(p >= 1);",
@@ -1168,7 +1381,7 @@ function patchLogic(js) {
         "    }", 'pinFx detection');
   patch("jetzt - this._docAt > 250", "jetzt - this._docAt > 500", 'doc height interval');
 
-  must(count(/HSK-PATCH/g, js) === 34, 'expected 34 HSK-PATCH markers, got ' + count(/HSK-PATCH/g, js));
+  must(count(/HSK-PATCH/g, js) === 38, 'expected 38 HSK-PATCH markers, got ' + count(/HSK-PATCH/g, js));
   return js;
 }
 
@@ -1206,9 +1419,17 @@ ${patchLogic(logicJs).trim().replace(/^/gm, '  ')}
   function armMap(block) {
     var frame = block.querySelector('[data-map-frame]');
     if (!frame) return;
-    if (!frame.getAttribute('src')) frame.setAttribute('src', frame.getAttribute('data-src'));
-    var wrap = frame.parentElement;
+    var wrap = frame.closest('[data-map-box]');
     if (!wrap || wrap.querySelector('[data-map-open]')) return;
+    /* Erst Ladeanzeige, dann Karte und Marke gemeinsam. „load" meldet das
+       iframe, sobald Google steht; die Kacheln kommen kurz danach einzeln als
+       Quadrate herein — dieser Moment bleibt hinter der Ladeanzeige. */
+    wrap.setAttribute('data-karte', 'laedt');
+    frame.addEventListener('load', function () {
+      if (!frame.getAttribute('src')) return;
+      setTimeout(function () { wrap.setAttribute('data-karte', 'da'); }, 900);
+    });
+    if (!frame.getAttribute('src')) frame.setAttribute('src', frame.getAttribute('data-src'));
     var ziel = 'Strackestraße 22, 59929 Brilon';
     var apple = false;
     try { apple = /Apple/.test(navigator.vendor || ''); } catch (e) {}
@@ -1358,6 +1579,7 @@ ${patchLogic(logicJs).trim().replace(/^/gm, '  ')}
      Bestätigungsfeld, damit ein fehlendes Mailprogramm keine Sackgasse ist.
      Nichts wird gespeichert, nichts wird an Dritte gesendet. */
   var FORM_MODE = ${JSON.stringify(FORM_MODE)};
+  var WOMIT = ${JSON.stringify(WOMIT)};
   var MAIL_TO = 'sb@hsk.fitness';
 
   function draft(form) {
@@ -1392,6 +1614,14 @@ ${patchLogic(logicJs).trim().replace(/^/gm, '  ')}
         }
       }
     } catch (e) {}
+    // Angekreuztes von neu-hier.html (#womit=ruecken,kraft). Steht bewusst hinter der
+    // Raute, so geht es an keinen Server. Übernommen werden nur bekannte Kürzel.
+    var msg = form.elements.msg, wahl = /^#womit=([a-z,]{1,60})$/.exec(location.hash);
+    if (msg && !msg.value && wahl) {
+      var worte = wahl[1].split(',').filter(function (k, i, a) { return Object.prototype.hasOwnProperty.call(WOMIT, k) && a.indexOf(k) === i; })
+        .map(function (k) { return WOMIT[k]; });
+      if (worte.length) msg.value = 'Anfangen möchte ich mit: ' + worte.join(', ') + '.';
+    }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (typeof form.reportValidity === 'function' && !form.reportValidity()) return;
@@ -1407,7 +1637,7 @@ ${patchLogic(logicJs).trim().replace(/^/gm, '  ')}
         // Statusmeldung für Hilfstechnik + Fokus, der sonst mit dem Formular verschwände
         box.setAttribute('role', 'status'); box.setAttribute('tabindex', '-1');
         try { box.focus({ preventScroll: true }); } catch (err) {}
-        if (box.scrollIntoView) box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        if (box.scrollIntoView) box.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       }
       // dem Bestätigungsfeld einen Moment zum Zeichnen lassen, bevor das
       // Mailprogramm den Fokus nimmt
@@ -1415,11 +1645,164 @@ ${patchLogic(logicJs).trim().replace(/^/gm, '  ')}
     });
   }
 
+  /* Kopfleiste über der hellen Sektion „Neu hier?" deckend schalten */
+  function hellWaechter() {
+    var hell = document.getElementById('einstieg');
+    if (!hell || !window.IntersectionObserver) return;
+    new IntersectionObserver(function (e) {
+      document.documentElement.toggleAttribute('data-hell', e[e.length - 1].isIntersecting);
+    }, { rootMargin: '0px 0px -80% 0px' }).observe(hell); // 20 % sind auch im niedrigsten Fenster mehr als die Leiste
+  }
+
+  /* Die drei Preise stehen auf dem roten Vorhang. Wer sie mit der Tastatur
+     ansteuert, bevor der Vorhang offen ist, bekäme einen unsichtbaren Fokus —
+     dann rollt die Seite so weit, dass er ganz offen steht. */
+  function vorhangFokus() {
+    var eq = document.querySelector('[data-eq]'), w = document.querySelector('[data-wipe-preise]');
+    if (!eq || !w) return;
+    w.addEventListener('focusin', function () {
+      var rest = eq.getBoundingClientRect().bottom - window.innerHeight;
+      if (rest > 1) window.scrollBy(0, rest);
+    });
+  }
+
+  /* Menü schließen, wenn man die Seite verlässt (sonst steht es nach „Zurück"
+     offen über der Seite) oder das Gerät so breit dreht, dass es keinen
+     Schließen-Knopf mehr gibt. */
+  function menueWaechter() {
+    function zu() { if (app.state.menu) app.setMenu(false); }
+    window.addEventListener('pagehide', zu);
+    window.addEventListener('resize', function () { if (window.innerWidth > 900) zu(); });
+  }
+
+  /* „Neu hier?": ein roter Stift, ein Zeichen nach dem anderen, zügig genug, dass man
+     auch beim Weiterscrollen noch etwas davon sieht (ganze Folge rund 2 s). Er unterstreicht
+     „fertig", zeichnet eine Hantel, hakt die drei Schritte ab (jeder Haken legt eine
+     Scheibe auf) und kreist „dir." ein. Versteckt wird nie Text, nur die Striche, und
+     auch die erst, wenn hier alles bereit ist: ohne Skript und bei reduzierter
+     Bewegung stehen sie fertig da. */
+  function stift() {
+    var plan = document.getElementById('einstieg');
+    if (!plan) return;
+    var DAUER = { hin: 340, her: 300, stange: 380, ring: 120, haken: 300, scheibe: 240, kreis: 850 };
+    var alle = function (wahl, wo) { return Array.prototype.slice.call((wo || plan).querySelectorAll(wahl)); };
+    var bewegt = !window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window;
+    var warten = [], schreibt = false;
+
+    // Was zu einem Zeichen gehört, in Reihenfolge. Die Scheiben gehören zu den Haken.
+    var marken = alle('[data-marke]').map(function (el, i) {
+      var zuege = alle('[data-zug]:not([data-scheibe])', el);
+      // Die Hantel ragt absichtlich aus dem Bild und wäre nie zu 60 % sichtbar: ihr Ring zählt
+      return { el: el, blick: el.querySelector('[data-zug="ring"]') || el, nr: i, zuege: zuege, dran: !bewegt };
+    });
+    var schritte = marken.filter(function (m) { return m.el.hasAttribute('data-kasten'); });
+    schritte.forEach(function (m, i) {
+      m.li = m.el.parentNode;
+      m.zuege = m.zuege.concat(alle('[data-scheibe="' + (i + 1) + '"]'));
+    });
+
+    function zeichne(m) {
+      var t = 0;
+      m.dran = true;
+      m.zuege.forEach(function (zug) {
+        var art = zug.getAttribute('data-zug');
+        if (t) setTimeout(function () { if (!m.weg) zug.setAttribute('data-da', ''); }, t);
+        else zug.setAttribute('data-da', '');
+        t += m.li ? 120 : DAUER[art]; // die Scheibe fällt fast mit dem Haken
+      });
+      return t;
+    }
+    function weiter() {
+      if (schreibt) return;
+      while (warten.length) {
+        var m = warten.shift(), ort = m.el.getBoundingClientRect();
+        if (m.dran) continue;
+        if (ort.bottom > 72 && ort.top < window.innerHeight) { // 72: Kopfleiste
+          schreibt = true;
+          var dauer = zeichne(m);
+          setTimeout(function () { schreibt = false; weiter(); }, m.li ? 320 : warten.length ? dauer * 0.6 : dauer);
+          return;
+        }
+        // schon vorbeigescrollt: fertig hinstellen, niemand wartet darauf
+        m.zuege.forEach(function (zug) { zug.setAttribute('data-sofort', ''); });
+        zeichne(m);
+      }
+    }
+
+    // Antippen nimmt Haken und Scheibe weg, nochmal antippen zeichnet beides neu.
+    // Reine Spielerei ohne Inhalt, deshalb kein Bedienelement für Vorleseprogramme.
+    schritte.forEach(function (m) {
+      // schnelles Klicken soll umschalten, nicht das Wort markieren
+      m.li.addEventListener('mousedown', function (e) { if (e.detail > 1) e.preventDefault(); });
+      m.li.addEventListener('click', function (e) {
+        if (e.target.closest('a') || String(window.getSelection())) return;
+        if (!m.dran) { zeichne(m); return; }
+        m.weg = !m.weg;
+        m.li.toggleAttribute('data-weg', m.weg);
+        m.zuege.forEach(function (zug) {
+          zug.removeAttribute('data-sofort');
+          zug.toggleAttribute('data-weg', m.weg);
+          if (!m.weg) zug.removeAttribute('data-da');
+        });
+        if (m.weg) return;
+        neuerHaken(m.zuege[0]);
+        m.el.getBoundingClientRect();
+        zeichne(m);
+      });
+    });
+    // Von Hand sieht kein Haken aus wie der letzte
+    function neuerHaken(zug) {
+      var use = zug.querySelector('use'), nr = Number(use.getAttribute('href').slice(-1));
+      use.setAttribute('href', '#stift-haken-' + (nr % 3 + 1));
+    }
+
+    // neu-hier.html: Angekreuztes reist als Kürzel mit zum Formular
+    var felder = alle('[data-ein-wahl] input'), hinweis = plan.querySelector('[data-ein-hinweis]');
+    if (felder.length) {
+      // jeder Weg zum Formular nimmt die Auswahl mit, auch Kopfleiste und untere Leiste
+      var wege = Array.prototype.map.call(document.querySelectorAll('a[href^="mitglied-werden.html"]'), function (a) {
+        return { a: a, ziel: a.getAttribute('href') };
+      });
+      var uebernehmen = function () {
+        var k = felder.filter(function (f) { return f.checked; }).map(function (f) { return f.value; });
+        wege.forEach(function (w) { w.a.setAttribute('href', w.ziel + (k.length ? '#womit=' + k.join(',') : '')); });
+      };
+      felder.forEach(function (f) { f.addEventListener('change', uebernehmen); });
+      window.addEventListener('pageshow', uebernehmen); // nach „Zurück" sind die Kreuze noch da
+      uebernehmen();
+      if (hinweis) hinweis.hidden = false;
+    }
+
+    plan.setAttribute('data-stift', bewegt ? 'wartet' : 'fertig');
+    if (!bewegt) return;
+    var waechter = new IntersectionObserver(function (treffer) {
+      treffer.forEach(function (t) {
+        var foto = t.target.hasAttribute('data-latzug');
+        if (!t.isIntersecting || (!foto && t.intersectionRatio < 0.6)) return;
+        waechter.unobserve(t.target);
+        if (foto) { t.target.setAttribute('data-da', ''); return; }
+        marken.forEach(function (m) { if (m.blick === t.target && !m.dran) warten.push(m); });
+      });
+      warten.sort(function (a, b) { return a.nr - b.nr; });
+      setTimeout(weiter, 160);
+    }, { threshold: [0.25, 0.6], rootMargin: '0px 0px -12% 0px' });
+    // Auf neu-hier.html fährt erst die Überschrift ein, dann kommt der Stift
+    setTimeout(function () {
+      marken.forEach(function (m) { waechter.observe(m.blick); });
+      alle('[data-latzug]').forEach(function (f) { waechter.observe(f); });
+    }, document.body.hasAttribute('data-sub') ? 900 : 0);
+  }
+
   function boot() {
+    menueWaechter();
+    hellWaechter();
+    vorhangFokus();
     wire();
     bootForm();
     app.__render();
     app.componentDidMount();
+    // Zierde zuletzt: geht hier etwas schief, stehen die Striche fertig da und alles andere läuft
+    try { stift(); } catch (e) { document.querySelectorAll('[data-stift]').forEach(function (s) { s.setAttribute('data-stift', 'fertig'); }); }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
@@ -1440,7 +1823,7 @@ function buildStatic(pages) {
   fs.writeFileSync(path.join(OUT, 'site.webmanifest'), JSON.stringify({
     name: 'HSK Performance Center',
     short_name: 'HSK',
-    description: 'Leistungsorientiertes Fitnessstudio in Brilon.',
+    description: 'Dein Fitnessstudio in Brilon, vom ersten Schritt an.',
     lang: 'de',
     start_url: './',
     scope: './',

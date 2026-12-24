@@ -1,0 +1,16 @@
+{
+  "_hinweis": "Biografie von Steve Brenke. Erscheint auf coaching.html (#biografie). Text ändern: nur diese Datei bearbeiten, dann bauen. Foto: Datei nach assets/ legen (Hochformat 4:5, mind. 1200 px breit) und unter portrait den Dateinamen eintragen, z. B. \"steve-portrait.jpg\". Steht dort null, erscheint das Monogramm.",
+  "portrait": "steve-portrait.jpg",
+  "portraitAlt": "Steve Brenke, Inhaber des HSK Performance Center",
+  "ueberschrift": "Sein Weg",
+  "absaetze": [
+    "Seit fast 30 Jahren beschäftigt sich Steve Brenke mit Training und Ernährung, seit 2001 arbeitet er als Fitnesstrainer. In dieser Zeit hat er über 10.000 Menschen dabei begleitet, stärker, belastbarer und gesünder zu werden, vom Einsteiger bis zum leistungsorientierten Athleten.",
+    "Training ist für ihn kein kurzfristiges Projekt, sondern eine Entwicklung über Jahre. Kein Körper ist gleich, keine Lebenssituation identisch. Deshalb gibt es bei ihm keine Standardpläne und keine schnellen Versprechen, sondern Ziele, die auch langfristig erreichbar sind.",
+    "Sportlich kommt er aus dem Natural Bodybuilding, also aus einem Wettkampfsport ohne verbotene Substanzen. Dieser Anspruch prägt seine Arbeit bis heute."
+  ],
+  "stationen": [
+    { "wann": "2001", "titel": "Beginn als Trainer", "text": "Seitdem arbeitet er mit Menschen auf jedem Niveau." },
+    { "wann": "Wettkampf", "titel": "Natural Bodybuilding", "text": "Mehrfacher Deutscher Meister und Vizeeuropameister." },
+    { "wann": "Heute", "titel": "Inhaber in Brilon", "text": "Er führt das HSK Performance Center und berät persönlich vor Ort." }
+  ]
+}

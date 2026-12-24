@@ -58,9 +58,38 @@ html[data-menu="open"] [data-burger]::after{transform:translate(-50%,-50%) rotat
    zu sehen. Der Chip ist nur die sichtbare Marke, er liegt IM Link. */
 [data-map-open]{position:absolute;inset:0;z-index:2;display:block}
 [data-map-chip]{position:absolute;right:14px;bottom:14px;display:inline-flex;align-items:center;gap:8px;background:#050506;color:#F2EFEA;border:1px solid rgba(255,255,255,.18);padding:12px 14px;min-height:44px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase}
-/* Die pulsierende Marke in der Kartenmitte bringt das Design selbst mit
-   (hs-ping/hs-pin). Der iframe wird im Build auf `ll=` umgestellt, damit
-   Google keine zweite, unter dem Graufilter graue Nadel darunter setzt. */
+/* Kartenzustand am Rahmen: data-karte = aus → laedt → da (schaltet armMap).
+   · aus:   nur das Einwilligungsfeld, keine Marke.
+   · laedt: Raster + „Karte lädt". Googles Aufbau (schwarz, grau, dann die Kacheln
+            einzeln als Quadrate) bleibt dahinter verborgen.
+   · da:    Karte blendet ein, die Nadel setzt sich, die Ringe laufen.
+   Der iframe steht auf `ll=`, damit Google keine eigene graue Nadel setzt.
+   Bewegt werden nur transform und opacity. KEIN filter:drop-shadow auf bewegten
+   Teilen: der Schein wird sonst auf dem Telefon am Rand der Ebene eckig gekappt. */
+[data-map-frame]{opacity:0;transition:opacity .7s ease}
+[data-karte="da"] [data-map-frame]{opacity:1}
+[data-map-laden]{position:absolute;inset:0;z-index:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;pointer-events:none;background-color:#0E0E11;background-image:linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(180deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:46px 46px;transition:opacity .7s ease,visibility 0s linear .7s}
+[data-karte="laedt"] [data-map-laden],[data-karte="da"] [data-map-laden]{display:flex}
+[data-karte="da"] [data-map-laden]{opacity:0;visibility:hidden}
+[data-map-laden] span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#C4C4CA}
+[data-map-laden] i{position:relative;display:block;width:132px;height:1px;background:rgba(255,255,255,.18);overflow:hidden}
+[data-map-laden] i::after{content:"";position:absolute;inset:0;background:#E10600;transform:translateX(-100%);animation:hsk-laden 1.5s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes hsk-laden{to{transform:translateX(100%)}}
+/* Nullpunkt der Marke = Kartenmitte = Studio. Die Nadel steht mit der Spitze darauf. */
+[data-map-marke]{position:absolute;left:50%;top:50%;z-index:1;width:0;height:0;pointer-events:none;visibility:hidden}
+[data-karte="da"] [data-map-marke]{visibility:visible}
+[data-map-marke] svg{position:absolute;left:-15px;top:-42px;display:block;opacity:0;transform-origin:50% 100%}
+[data-karte="da"] [data-map-marke] svg{animation:hsk-nadel .75s cubic-bezier(.16,1,.3,1) .35s both}
+@keyframes hsk-nadel{from{opacity:0;transform:translateY(-22px) scale(.9)}to{opacity:1;transform:none}}
+[data-map-puls]{position:absolute;left:-44px;top:-44px;width:88px;height:88px;border-radius:50%;background:radial-gradient(circle,rgba(225,6,0,.1) 0%,rgba(225,6,0,.42) 100%);opacity:0;transform:scale(.12)}
+[data-karte="da"] [data-map-puls]{animation:hsk-puls 3.2s cubic-bezier(.22,.61,.36,1) 1s infinite}
+[data-karte="da"] [data-map-puls]+[data-map-puls]{animation-delay:2.6s}
+@keyframes hsk-puls{0%{opacity:.9;transform:scale(.12)}75%,100%{opacity:0;transform:scale(1)}}
+[data-map-schild]{position:absolute;left:0;top:14px;transform:translateX(-50%);white-space:nowrap;padding:7px 11px;background:#050506;border:1px solid rgba(255,255,255,.2);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#F2EFEA;opacity:0}
+[data-karte="da"] [data-map-schild]{opacity:1;transition:opacity .5s ease .9s}
+/* Koordinaten: bündig in der Ecke und deckend, damit Googles eigener Knopf im
+   iframe darunter ganz verschwindet. Über dem Einwilligungsfeld stört der Chip. */
+[data-map-ort]{left:0!important;top:0!important;z-index:1;min-width:172px;min-height:50px;padding:0 18px!important;background:#050506!important;border-right:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12)}
 /* Der Ausweg für alle, die die Karte nicht laden wollen — er braucht dieselbe
    Trefferfläche wie der Knopf daneben */
 [data-if="mapOff"] a{display:inline-flex;align-items:center;min-height:44px}
@@ -73,12 +102,12 @@ html[data-menu="open"] [data-burger]::after{transform:translate(-50%,-50%) rotat
    Vorhang. Technisch ein vollflächiger Verlauf, dessen Breite von 0 auf 100 %
    wächst; der Inhalt liegt darüber, am Markup ändert sich nichts.
    Die Farbe richtet sich nach dem Untergrund:
-   · ROT füllen dunkle und umrandete Buttons auf dunklem Grund (Kopfleiste,
-     Halbjahr/Monat in den Preiskarten — auch preise-2/-3 —, Route-Marke,
-     „Anrufen", der umrandete Knopf der Rechtsseiten l2).
-   · KNOCHENWEISS füllen rote Buttons und dunkle Buttons auf ROTEM Grund
-     (Hero, Loslegen-Band, die roten Knöpfe der Unterseiten preise-1,
-     coaching-1, termine-1, l1) — eine rote Füllung verschwände im Rot.
+   · ROT füllen dunkle Knöpfe mit hellem Rand und umrandete Knöpfe.
+   · KNOCHENWEISS füllen rote Knöpfe und dunkle Knöpfe auf ROTEM Grund, eine
+     rote Füllung verschwände dort im Rot.
+   Welche Farbe ein Knopf bekommt, leitet build.js (extractHover) aus seinem
+   Inline-Stil ab: data-fuell (hell/rot) und data-grund (schwarz/rot/ohne).
+   Neue Knöpfe brauchen hier deshalb keinen Eintrag mehr.
    ACHTUNG Kaskade: die Hover-Regeln des Designs ([data-hh="…"]:hover) sind eine
    Stufe spezifischer als eine reine Attribut-Regel und setzen per Kurzschreibweise
    `background` den GANZEN Hintergrund zurück — Bild, Wiederholung, Position.
@@ -95,20 +124,20 @@ html[data-menu="open"] [data-burger]::after{transform:translate(-50%,-50%) rotat
    :where() zählt nicht zur Spezifität: die Kaskade unten ist exakt dieselbe wie
    zuvor unter der Medienabfrage. */
   /* Ruhezustand: Verlauf liegt schon an, nur 0 % breit */
-  :where(html[data-maus]) [data-hh],:where(html[data-maus]) [data-on-click="loadMap"],:where(html[data-maus]) [data-map-chip],:where(html[data-maus]) [data-termin-tail] a,:where(html[data-maus]) [data-form] button,:where(html[data-maus]) [data-sent-mail],:where(html[data-maus]) [data-sent-call],:where(html[data-maus]) [data-overlay] a[href="mitglied-werden.html"]{background-repeat:no-repeat!important;background-position:0 0!important;background-size:0% 100%!important;transition:background-size .5s cubic-bezier(.16,1,.3,1),color .3s ease,border-color .3s ease!important}
-  :where(html[data-maus]) [data-hh="h2"],:where(html[data-maus]) [data-hh="h3"],:where(html[data-maus]) [data-hh="h4"],:where(html[data-maus]) [data-hh="h7"],:where(html[data-maus]) [data-hh="h8"],:where(html[data-maus]) [data-hh="b9"],:where(html[data-maus]) [data-on-click="loadMap"],:where(html[data-maus]) [data-termin-tail] a,:where(html[data-maus]) [data-form] button,:where(html[data-maus]) [data-sent-mail],:where(html[data-maus]) [data-overlay] a[href="mitglied-werden.html"],:where(html[data-maus]) [data-hh="preise-1"],:where(html[data-maus]) [data-hh="coaching-1"],:where(html[data-maus]) [data-hh="termine-1"],:where(html[data-maus]) [data-hh="l1"]{background-image:linear-gradient(#F2EFEA,#F2EFEA)!important}
-  :where(html[data-maus]) [data-hh="c1"],:where(html[data-maus]) [data-hh="h5"],:where(html[data-maus]) [data-hh="h6"],:where(html[data-maus]) [data-map-chip],:where(html[data-maus]) [data-sent-call],:where(html[data-maus]) [data-hh="preise-2"],:where(html[data-maus]) [data-hh="preise-3"],:where(html[data-maus]) [data-hh="l2"]{background-image:linear-gradient(#E10600,#E10600)!important}
+  :where(html[data-maus]) [data-hh],:where(html[data-maus]) [data-on-click="loadMap"],:where(html[data-maus]) [data-map-chip],:where(html[data-maus]) [data-termin-tail] a,:where(html[data-maus]) [data-form] button,:where(html[data-maus]) [data-sent-mail],:where(html[data-maus]) [data-sent-call],:where(html[data-maus]) [data-overlay] a[href^="mitglied-werden.html"]{background-repeat:no-repeat!important;background-position:0 0!important;background-size:0% 100%!important;transition:background-size .5s cubic-bezier(.16,1,.3,1),color .3s ease,border-color .3s ease!important}
+  :where(html[data-maus]) [data-fuell="hell"],:where(html[data-maus]) [data-on-click="loadMap"],:where(html[data-maus]) [data-termin-tail] a,:where(html[data-maus]) [data-form] button,:where(html[data-maus]) [data-sent-mail],:where(html[data-maus]) [data-overlay] a[href^="mitglied-werden.html"]{background-image:linear-gradient(#F2EFEA,#F2EFEA)!important}
+  :where(html[data-maus]) [data-fuell="rot"],:where(html[data-maus]) [data-map-chip],:where(html[data-maus]) [data-sent-call]{background-image:linear-gradient(#E10600,#E10600)!important}
   /* Überfahren: Füllung, Schrift und Rand */
-  :where(html[data-maus]) [data-hh="h2"]:hover,:where(html[data-maus]) [data-hh="h3"]:hover,:where(html[data-maus]) [data-hh="h4"]:hover,:where(html[data-maus]) [data-hh="h7"]:hover,:where(html[data-maus]) [data-hh="h8"]:hover,:where(html[data-maus]) [data-hh="b9"]:hover,:where(html[data-maus]) [data-on-click="loadMap"]:hover,:where(html[data-maus]) [data-termin-tail] a:hover,:where(html[data-maus]) [data-form] button:hover,:where(html[data-maus]) [data-sent-mail]:hover,:where(html[data-maus]) [data-overlay] a[href="mitglied-werden.html"]:hover,:where(html[data-maus]) [data-hh="preise-1"]:hover,:where(html[data-maus]) [data-hh="coaching-1"]:hover,:where(html[data-maus]) [data-hh="termine-1"]:hover,:where(html[data-maus]) [data-hh="l1"]:hover{background-image:linear-gradient(#F2EFEA,#F2EFEA)!important;background-size:100% 100%!important;background-repeat:no-repeat!important;background-position:0 0!important;color:#050506!important}
-  :where(html[data-maus]) [data-hh="c1"]:hover,:where(html[data-maus]) [data-hh="h5"]:hover,:where(html[data-maus]) [data-hh="h6"]:hover,:where(html[data-maus]) [data-map-chip]:hover,:where(html[data-maus]) [data-sent-call]:hover,:where(html[data-maus]) [data-map-open]:hover [data-map-chip],:where(html[data-maus]) [data-hh="preise-2"]:hover,:where(html[data-maus]) [data-hh="preise-3"]:hover,:where(html[data-maus]) [data-hh="l2"]:hover{background-image:linear-gradient(#E10600,#E10600)!important;background-size:100% 100%!important;background-repeat:no-repeat!important;background-position:0 0!important;color:#fff!important;border-color:#E10600!important}
+  :where(html[data-maus]) [data-fuell="hell"]:hover,:where(html[data-maus]) [data-on-click="loadMap"]:hover,:where(html[data-maus]) [data-termin-tail] a:hover,:where(html[data-maus]) [data-form] button:hover,:where(html[data-maus]) [data-sent-mail]:hover,:where(html[data-maus]) [data-overlay] a[href^="mitglied-werden.html"]:hover{background-image:linear-gradient(#F2EFEA,#F2EFEA)!important;background-size:100% 100%!important;background-repeat:no-repeat!important;background-position:0 0!important;color:#050506!important}
+  :where(html[data-maus]) [data-fuell="rot"]:hover,:where(html[data-maus]) [data-map-chip]:hover,:where(html[data-maus]) [data-sent-call]:hover,:where(html[data-maus]) [data-map-open]:hover [data-map-chip]{background-image:linear-gradient(#E10600,#E10600)!important;background-size:100% 100%!important;background-repeat:no-repeat!important;background-position:0 0!important;color:#fff!important;border-color:#E10600!important}
   /* Grundfarben halten */
-  :where(html[data-maus]) [data-hh="c1"]:hover,:where(html[data-maus]) [data-hh="h2"]:hover,:where(html[data-maus]) [data-hh="h8"]:hover,:where(html[data-maus]) [data-hh="b9"]:hover,:where(html[data-maus]) [data-map-open]:hover [data-map-chip]{background-color:#050506!important}
-  :where(html[data-maus]) [data-hh="h3"]:hover,:where(html[data-maus]) [data-hh="h4"]:hover,:where(html[data-maus]) [data-hh="h7"]:hover,:where(html[data-maus]) [data-on-click="loadMap"]:hover,:where(html[data-maus]) [data-termin-tail] a:hover,:where(html[data-maus]) [data-form] button:hover,:where(html[data-maus]) [data-sent-mail]:hover,:where(html[data-maus]) [data-overlay] a[href="mitglied-werden.html"]:hover,:where(html[data-maus]) [data-hh="preise-1"]:hover,:where(html[data-maus]) [data-hh="coaching-1"]:hover,:where(html[data-maus]) [data-hh="termine-1"]:hover,:where(html[data-maus]) [data-hh="l1"]:hover{background-color:#E10600!important}
-  :where(html[data-maus]) [data-hh="h5"]:hover,:where(html[data-maus]) [data-hh="h6"]:hover,:where(html[data-maus]) [data-sent-call]:hover,:where(html[data-maus]) [data-hh="preise-2"]:hover,:where(html[data-maus]) [data-hh="preise-3"]:hover,:where(html[data-maus]) [data-hh="l2"]:hover{background-color:transparent!important}
+  :where(html[data-maus]) [data-grund="schwarz"]:hover,:where(html[data-maus]) [data-map-open]:hover [data-map-chip]{background-color:#050506!important}
+  :where(html[data-maus]) [data-grund="rot"]:hover,:where(html[data-maus]) [data-on-click="loadMap"]:hover,:where(html[data-maus]) [data-termin-tail] a:hover,:where(html[data-maus]) [data-form] button:hover,:where(html[data-maus]) [data-sent-mail]:hover,:where(html[data-maus]) [data-overlay] a[href^="mitglied-werden.html"]:hover{background-color:#E10600!important}
+  :where(html[data-maus]) [data-grund="ohne"]:hover,:where(html[data-maus]) [data-sent-call]:hover{background-color:transparent!important}
   :where(html[data-maus]) [data-legal-body] a:hover{color:#E10600}
 /* Wer weniger Bewegung will, bekommt den Farbwechsel ohne Fahrt */
 @media (prefers-reduced-motion:reduce){
-  :where(html[data-maus]) [data-hh],:where(html[data-maus]) [data-on-click="loadMap"],:where(html[data-maus]) [data-map-chip],:where(html[data-maus]) [data-termin-tail] a,:where(html[data-maus]) [data-form] button,:where(html[data-maus]) [data-sent-mail],:where(html[data-maus]) [data-sent-call],:where(html[data-maus]) [data-overlay] a[href="mitglied-werden.html"]{transition:none!important}
+  :where(html[data-maus]) [data-hh],:where(html[data-maus]) [data-on-click="loadMap"],:where(html[data-maus]) [data-map-chip],:where(html[data-maus]) [data-termin-tail] a,:where(html[data-maus]) [data-form] button,:where(html[data-maus]) [data-sent-mail],:where(html[data-maus]) [data-sent-call],:where(html[data-maus]) [data-overlay] a[href^="mitglied-werden.html"]{transition:none!important}
 }
 /* Ein Finger hat keinen Cursor: ohne :active gibt es beim Tippen gar keine
    Rückmeldung — das iOS-Aufblinken ist oben abgeschaltet, und jeder Hover-Zustand
@@ -131,6 +160,8 @@ html:not([data-maus]) a:active,html:not([data-maus]) button:active,html:not([dat
 
 /* ---- Telefon ---- */
 @media (max-width:900px){
+  /* Tastaturfokus landet nie hinter der festen unteren Leiste */
+  html{scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   /* Ab hier gilt: die mobile Fassung kommt 1:1 aus dem Design. Was frueher an
      dieser Stelle stand — eigener Abstands-Rhythmus, eigene Hoehen, eigene
      Hero- und Vorhang-Animationen — ist entfallen, weil das Design das
@@ -174,7 +205,7 @@ html:not([data-maus]) a:active,html:not([data-maus]) button:active,html:not([dat
   [data-wipe]{will-change:transform,clip-path}
 
   /* -- Trefferflaechen: ein Finger braucht 44 px, das Design rechnet mit Maus */
-  [data-overlay] a[href="mitglied-werden.html"]{padding:15px 22px!important}
+  [data-overlay] a[href^="mitglied-werden.html"]{padding:15px 22px!important}
   [data-nav]>a:first-child{align-self:stretch!important;min-width:44px}
   /* last-of-type, nicht last-child: unter der Leiste steht seit 14.09.2026 die
      Axion-Zeile (ein <p>) — last-child hätte die Leiste still verloren */
@@ -190,10 +221,11 @@ html:not([data-maus]) a:active,html:not([data-maus]) button:active,html:not([dat
      Design-Element. Der Chip nach oben rechts, damit er nicht auf dem
      Koordinaten-Feld liegt. */
   [data-map-chip]{top:14px!important;bottom:auto!important}
-  /* Der Koordinaten-Chip des Designs liegt oben links auf Googles eigenem
-     Knopf im iframe. Bei 70 % Deckkraft schien der durch — deckend deckt der
-     Chip ihn sauber ab. Position und Groesse bleiben, wie das Design sie setzt. */
-  #kontakt [data-two]>div:last-child>div:last-child{background:#050506!important}
+  /* (Hier stand `#kontakt [data-two]>div:last-child>div:last-child` für den
+     Koordinaten-Chip. Letztes Kind war aber die Kartenmarke: sie bekam den
+     schwarzen 64-px-Kasten, der als „blinkt viereckig" gemeldet wurde.) */
+  [data-map-box][data-karte="aus"] [data-map-ort]{display:none!important}
+  [data-map-ort]{min-width:158px;padding:0 12px!important;letter-spacing:.12em!important}
   /* Das Einwilligungsfeld (auch eine Ergaenzung — ohne Einwilligung laedt die
      Karte nicht) braucht bei 390 px 279 px Hoehe, der 4:3-Rahmen bietet 266.
      Engeres Polster statt eines anderen Seitenverhaeltnisses: die geladene
@@ -223,12 +255,26 @@ html:not([data-maus]) a:active,html:not([data-maus]) button:active,html:not([dat
   [data-form] label{padding-top:16px!important;padding-bottom:16px!important}
   /* Nur EINE Kante traegt den Sockel — sonst addieren sich an jeder Naht zwei. */
   body[data-sub] main>section[data-screen-label]:not(#loslegen){padding-top:52px!important;padding-bottom:0!important}
-  body[data-sub] main>section[data-screen-label]:first-child{padding-top:96px!important;padding-bottom:0!important}
+  body[data-sub] main>section[data-screen-label]:first-child:not(#loslegen){padding-top:96px!important}
   body[data-sub] main>section#loslegen{padding-top:0!important;padding-bottom:0!important}
+  /* … außer vor einer farbigen Fläche: dort braucht der Text Luft bis zur Kante */
+  body[data-sub] main>section[data-screen-label]:has(+#loslegen),body[data-sub] main>section[data-screen-label]:has(+#einstieg),body[data-sub] main>section[data-screen-label]:has(+#preise),body[data-sub] main>section#preise[data-screen-label]{padding-bottom:48px!important}
+  body[data-sub] main>section#einstieg[data-screen-label]{padding-bottom:0!important}
+  /* Parallax aus: das Foto schob sich sonst über die Zeile darunter */
+  body[data-sub] main [data-px]{transform:none!important}
   body[data-sub] main>section>div[style*="border-top:1px solid rgba(255,255,255,.12);padding-top"]{padding-top:36px!important}
   body[data-sub] main>section div[style*="margin-bottom:clamp(36px,4.6vw,64px)"]{margin-bottom:24px!important}
   body[data-sub] main>section[data-legal]{padding-top:96px!important;padding-bottom:52px!important}
   body[data-sub] main h1,body[data-sub] main h2{line-height:.96!important}
+  body[data-sub] main h1[data-luft]{line-height:1.05!important} /* Ä-Punkte unter einer vollen Zeile */
+  /* Trefferflächen: Telefon, E-Mail und Einzellinks 44 px, Fußlisten 36 px */
+  #kontakt [data-kv] a,#loslegen a[href^="tel:"],#faq a[href^="tel:"],#preise a[href$="#faq"],footer a[href^="tel:"],footer a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px}
+  footer>div:first-child>div:not(:first-child){gap:0!important}
+  footer>div:first-child>div:not(:first-child)>span:first-child{margin-bottom:8px}
+  footer>div:first-child>div:not(:first-child)>a{display:flex;align-items:center;min-height:36px}
+  /* Beschriftung bleibt nach dem Anker-Sprung unter der Kopfleiste sichtbar */
+  #kontakt{scroll-margin-top:28px}
+  #partner{scroll-margin-top:40px}
   [data-legal-body] section{margin-bottom:32px!important}
   [data-toc]{margin-bottom:28px!important}
   footer>div:last-of-type{margin-top:28px!important;align-items:center!important}
@@ -242,6 +288,343 @@ html:not([data-maus]) a:active,html:not([data-maus]) button:active,html:not([dat
 @media (max-width:500px){
   [data-wipe-title]{font-size:12.8vw!important}
 }
+/* Sechs statt fünf Punkte in der Kopfleiste: in schmalen Fenstern machen
+   Schriftzug und Scroll-Anzeige Platz, das Logo bleibt. */
+[data-navlinks] a{white-space:nowrap}
+@media (min-width:901px) and (max-width:1240px){
+  [data-nav]>a>span,[data-nav] [data-scrl]{display:none!important}
+  [data-navlinks]{letter-spacing:.16em!important;gap:clamp(14px,2vw,28px)!important}
+  [data-nav]>div>a{white-space:nowrap}
+}
+/* Acht statt sieben Menüpunkte: auf niedrigen Telefonen enger, damit
+   „Mitglied werden" ohne Scrollen im Bild bleibt (Zeile weiter ≥ 44 px) */
+@media (max-width:900px) and (max-height:780px){
+  [data-overlay] a[style*="hs-menu"]{padding:7px 0!important}
+  [data-overlay] a[style*="hs-menu"]>span:last-child{font-size:38px!important}
+}
+
+/* ---- „Neu hier?" ----
+   Die einzige helle Fläche der Seite, und sie hat einen Grund: Es ist das Karopapier,
+   auf dem der Trainer deinen Plan macht. Gedrucktes ist schwarz und steht still. Rot
+   ist der Stift, und nur der Stift bewegt sich (Formen: build/stift.js, Ablauf:
+   stift() in site.js). Kleine rote Schrift gibt es hier deshalb nicht.
+     --k   ein Kästchen in ganzen Pixeln (sonst flimmern die Linien); alles steht darauf
+     --n   Breite des Satzes in Kästchen
+     --vh  Versalhöhe, --zl Zeilenabstand der großen Überschrift in Kästchen
+   Big Shoulders Display 900: Versalhöhe .813em, Grundlinie .3855em unter der Zeilenmitte. */
+#einstieg{--k:24px;--n:55;--vh:7;--zl:8;--linie:rgba(5,5,6,.28);
+  position:relative;isolation:isolate;overflow:hidden;overflow:clip;background:#F2EFEA;color:#050506;
+  padding:calc(var(--k)*3) clamp(18px,4vw,64px) 0;scroll-margin-top:28px}
+@media (min-width:1628px){#einstieg{--k:27px}}
+@media (max-width:1439px){#einstieg{--k:20px}}
+@media (max-width:1199px){#einstieg{--k:17px}}
+@media (max-width:1039px){#einstieg{--k:15px}}
+@supports (width:round(down,100%,1px)){@media (min-width:901px){#einstieg{--k:round(down,min(1.6667vw,27px),1px)}}}
+#einstieg :focus-visible{outline-color:#050506}
+/* Über der hellen Fläche wäre die durchscheinende Kopfleiste grau (site.js setzt
+   data-hell, solange #einstieg unter der Leiste liegt) */
+html[data-hell] [data-nav]{background:#050506!important;transition:background .15s!important}
+[data-stift-vorlage]{position:absolute;width:0;height:0}
+[data-ein-inner]{position:relative;max-width:1500px;margin:0 auto}
+[data-ein-inner]::before{content:"";position:absolute;z-index:-2;inset:calc(var(--k)*-8) calc(var(--k)*-40);pointer-events:none;
+  background-image:linear-gradient(rgba(5,5,6,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(5,5,6,.07) 1px,transparent 1px);background-size:var(--k) var(--k)}
+[data-ein-label]{display:flex;align-items:center;gap:14px;min-height:var(--k);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.26em;color:#4A4A50}
+[data-ein-label]>span{display:block;flex:0 0 auto;width:28px;height:1px;background:#050506}
+/* Überschriften: die obere steht mit Grundlinie und Versalhöhe auf den Karolinien */
+#einstieg h2:not([data-sr]){position:relative;top:calc(var(--k)*(var(--zl)/2 - .4742*var(--vh)));margin:0;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:calc(var(--k)*var(--vh)*1.23);line-height:calc(var(--k)*var(--zl))!important;text-transform:uppercase;white-space:nowrap;color:#050506}
+#einstieg h2>span{position:relative;display:inline-block;--grund:calc(var(--k)*var(--zl)/2 + .3855em)}
+#einstieg br[data-schmal]{display:none}
+#einstieg p{margin:0;font-size:max(16px,calc(var(--k)*.7));line-height:1.6;color:#35353B;text-wrap:pretty}
+#einstieg a:not([data-ein-knopf]){color:inherit}
+
+/* Links: der Stift fährt über die gedruckte Linie */
+#einstieg p a{position:relative;white-space:nowrap;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+[data-strichtext]{position:relative;white-space:nowrap}
+[data-linkstrich]{position:absolute;left:-2%;bottom:-.42em;width:104%;height:.5em;overflow:visible;fill:#E10600;pointer-events:none;clip-path:inset(-40% 103% -40% -3%);transition:clip-path .3s cubic-bezier(.3,.1,.3,1)}
+[data-ein-cta] [data-linkstrich]{bottom:-.85em;height:.7em}
+:where(html[data-maus]) #einstieg a:hover [data-linkstrich],#einstieg a:focus-visible [data-linkstrich]{clip-path:inset(-40% -3% -40% -3%)}
+
+/* ---- Stift ---- */
+[data-zug]{position:absolute;display:block;overflow:visible;fill:#E10600;pointer-events:none}
+[data-ein-tafel]{position:relative;margin-top:calc(var(--k)*1)}
+/* Hantel rechts neben „fertig an.": Bild 1500 × 480 Einheiten; die Stange läuft aus dem Blatt */
+[data-hantel]{--hh:calc(var(--k)*8);position:absolute;left:calc(var(--k)*36.5);top:calc(var(--k)*9.5);height:var(--hh);width:calc(var(--hh)*3.125)}
+[data-hantel] [data-zug="stange"]{min-width:calc(50vw - var(--k)*8)}
+[data-kasten]{position:absolute;top:0;right:0;display:block;width:calc(var(--k)*2 + 1px);height:calc(var(--k)*2 + 1px);border:1.5px solid #050506}
+[data-kasten] [data-zug]{left:1.5%;top:-39%;width:140%;height:140%}
+
+/* ---- Die drei Schritte ---- */
+[data-ein-plan]{width:calc(var(--k)*var(--n));margin:calc(var(--k)*3) 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:calc(var(--k)*2)}
+[data-ein-plan] li{position:relative;display:grid;grid-template-columns:calc(var(--k)*2) minmax(0,1fr);grid-template-rows:calc(var(--k)*2) auto;border-top:2px solid #050506;margin-top:-1px;-webkit-tap-highlight-color:transparent}
+[data-stift] [data-ein-plan] li{cursor:pointer}
+[data-ein-plan] li>span{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;line-height:calc(var(--k)*2);color:#4A4A50}
+[data-ein-plan] h3{margin:0;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:calc(var(--k)*1.85);line-height:calc(var(--k)*2);text-transform:uppercase;white-space:nowrap}
+#einstieg [data-ein-plan] p{grid-column:2;padding-top:calc(var(--k)*.4);line-height:max(24px,var(--k))}
+body[data-sub] [data-ein-plan]{margin-top:0}
+
+/* ---- Für Frauen: Foto läuft links aus dem Blatt und steht unten auf dem Schwarz ---- */
+[data-ein-frauen]{--rand:max(clamp(18px,4vw,64px),calc(50vw - 750px));--foto:calc(var(--rand) + var(--k)*24);
+  display:grid;grid-template-columns:var(--foto) calc(var(--k)*27);column-gap:max(calc(var(--k)*4),calc(var(--foto)*.109 + var(--k)*.75));align-items:stretch;margin:calc(var(--k)*3) 0 0 calc(-1*var(--rand))}
+/* Die Stange ragt um .106 der Fotobreite heraus: der Abstand wächst mit, in ganzen Kästchen */
+@supports (width:round(down,100%,1px)){[data-ein-frauen]{column-gap:round(up,max(var(--k)*4,var(--foto)*.109 + var(--k)*.75),var(--k))}}
+[data-ein-frauen] figure{position:relative;margin:0;min-height:max(calc(var(--k)*27),calc(var(--foto)*.72))}
+[data-ein-bild]{position:absolute;inset:0;overflow:hidden;background:#0E0E11}
+[data-ein-bild] img{display:block;width:100%;height:100%;object-fit:cover}
+[data-ein-frauen] figcaption{position:absolute;left:0;bottom:0;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#F2EFEA;background:rgba(5,5,6,.66);padding:6px 10px}
+/* Das Ende der Latzugstange ragt aus dem Foto: dasselbe Bild noch einmal dahinter,
+   auf das Stangenende beschnitten. Maße hängen an der Fotobreite, damit es ansetzt. */
+[data-latzug] img{position:absolute;left:0;top:0;width:112.994%!important;height:auto!important;max-width:none;margin-top:-10.5%;aspect-ratio:4/5;object-fit:fill!important}
+[data-latzug] [data-stange]{z-index:-1;clip-path:polygon(87.67% 39.31%,88.17% 39.49%,93.21% 42.00%,94.00% 42.54%,94.37% 42.43%,94.76% 42.37%,95.15% 42.35%,95.55% 42.37%,95.93% 42.44%,96.30% 42.56%,96.64% 42.71%,96.96% 42.91%,97.23% 43.14%,97.46% 43.39%,97.64% 43.68%,97.76% 43.98%,97.83% 44.29%,97.85% 44.60%,97.80% 44.92%,97.70% 45.22%,97.55% 45.51%,97.34% 45.78%,97.09% 46.03%,96.80% 46.24%,96.47% 46.41%,96.11% 46.55%,95.73% 46.64%,95.34% 46.69%,94.94% 46.69%,94.55% 46.64%,94.17% 46.55%,93.81% 46.42%,93.48% 46.25%,93.19% 46.04%,92.93% 45.79%,92.73% 45.53%,92.57% 45.24%,92.47% 44.93%,92.42% 44.62%,92.43% 44.30%,88.33% 42.53%,87.67% 42.20%)}
+[data-ein-text]{--vh:5;--zl:6;padding:calc(var(--k)*1) 0 calc(var(--k)*2)}
+[data-ein-text] h2>span{margin-left:.07em} /* Platz für den Kringel */
+#einstieg [data-ein-text] h2+p{margin-top:calc(var(--k)*2.6);max-width:54ch}
+[data-ein-cta]{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:calc(var(--k)*1.25)}
+[data-ein-cta] a{display:inline-flex;align-items:center;gap:12px;min-height:48px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;color:#050506}
+[data-ein-cta] a[data-ein-knopf]{padding:0 28px;min-height:54px;background:#E10600 linear-gradient(#050506,#050506) 0 0/0% 100% no-repeat;color:#fff;transition:background-size .5s cubic-bezier(.16,1,.3,1)}
+:where(html[data-maus]) [data-ein-cta] a[data-ein-knopf]:hover{background-size:100% 100%;color:#fff}
+
+/* neu-hier.html: selbst ankreuzen (echte Kontrollkästchen, das Feld zeichnet der Stift) */
+[data-ein-frage]{margin-top:calc(var(--k)*1.75)}
+#einstieg [data-ein-hinweis]{margin-top:4px;font-size:16px}
+[data-ein-wahl]{--feld:max(var(--k)*2,48px);margin:calc(var(--k)*.6) 0 0;padding:0;list-style:none;border-top:2px solid #050506}
+[data-ein-wahl] label{position:relative;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:0 var(--k);align-items:center;min-height:var(--feld);padding-left:calc(var(--feld) + 24px);border-bottom:1px solid var(--linie);cursor:pointer;-webkit-tap-highlight-color:transparent}
+[data-ein-wahl] input{position:absolute;left:0;top:0;width:var(--feld);height:var(--feld);margin:0;opacity:0;cursor:pointer}
+[data-ein-wahl] [data-kasten]{top:-1px;left:0;right:auto;width:calc(var(--feld) + 1px);height:calc(var(--feld) + 1px);pointer-events:none}
+[data-ein-wahl] input:focus-visible~[data-kasten]{outline:2px solid #050506;outline-offset:3px;z-index:1}
+[data-ein-wahl] input:not(:checked)~[data-kasten] [data-zug]{opacity:0}
+[data-ein-wahl] strong{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:800;font-size:clamp(22px,1.9vw,30px);line-height:1;text-transform:uppercase}
+[data-ein-wahl] label>span{font-size:15.5px;line-height:1.5;text-wrap:balance;color:#35353B}
+:where(html[data-maus]) [data-ein-wahl] label:hover [data-kasten],:where(html[data-maus]) [data-stift] [data-ein-plan] li:hover [data-kasten]{background-color:#fff}
+:where(html[data-maus]) [data-ein-wahl] label:hover input:not(:checked)~[data-kasten] [data-zug],:where(html[data-maus]) [data-ein-plan] li[data-weg]:hover [data-kasten] [data-zug]{opacity:.16}
+
+/* Bewegung: gewartet wird erst, wenn das Skript bereit ist (data-stift="wartet") */
+[data-ein-plan] [data-zug][data-weg],[data-hantel] [data-zug][data-weg]{opacity:0;transition:opacity .16s}
+@media (prefers-reduced-motion:no-preference){
+  [data-stift="wartet"] [data-marke] [data-zug]:not([data-da]){visibility:hidden}
+  [data-stift="wartet"] [data-zug="hin"][data-da]{animation:stift-rechts .34s cubic-bezier(.35,.05,.35,1) both}
+  [data-stift="wartet"] [data-zug="her"][data-da]{animation:stift-links .3s cubic-bezier(.3,0,.2,1) both}
+  [data-stift="wartet"] [data-zug="stange"][data-da]{animation:stift-links .38s cubic-bezier(.3,0,.2,1) both}
+  [data-stift="wartet"] [data-zug="ring"][data-da]{animation:stift-runter .12s linear both}
+  [data-stift="wartet"] [data-zug="scheibe"][data-da]{animation:stift-runter .24s cubic-bezier(.5,0,.6,1) both}
+  [data-stift="wartet"] [data-zug="haken"][data-da],[data-ein-wahl] input:checked~[data-kasten] [data-zug]{animation:stift-haken .3s linear both}
+  [data-stift="wartet"] [data-zug="kreis"] mask path{stroke-dasharray:1 2;stroke-dashoffset:1.01}
+  [data-stift="wartet"] [data-zug="kreis"][data-da] mask path{animation:stift-kreis .85s cubic-bezier(.4,.1,.3,1) both}
+  [data-stift] [data-zug][data-sofort],[data-stift] [data-sofort] mask path{animation-duration:.001s!important}
+  [data-stift="wartet"] [data-latzug]:not([data-da]) [data-stange]{transform:translate(-10%,-4.9%)}
+  [data-latzug][data-da] [data-stange]{transition:transform .7s cubic-bezier(.16,1,.3,1) .15s}
+}
+@keyframes stift-rechts{from{clip-path:inset(-20% 102% -20% -2%)}to{clip-path:inset(-20% -2% -20% -2%)}}
+@keyframes stift-links{from{clip-path:inset(-20% -2% -20% 102%)}to{clip-path:inset(-20% -2% -20% -2%)}}
+@keyframes stift-runter{from{clip-path:inset(-2% -10% 102% -10%)}to{clip-path:inset(-2% -10% -2% -10%)}}
+@keyframes stift-haken{0%{clip-path:inset(-10% 100% -10% -2%);animation-timing-function:cubic-bezier(.4,0,.5,1)}38%{clip-path:inset(-10% 71% -10% -2%)}48%{clip-path:inset(-10% 69% -10% -2%);animation-timing-function:cubic-bezier(.3,.2,.2,1)}100%{clip-path:inset(-10% -2% -10% -2%)}}
+@keyframes stift-kreis{from{stroke-dashoffset:1.01}to{stroke-dashoffset:0}}
+
+/* Schmaler Rechner, Tablet quer: Text unter Nummer und Titel, Knöpfe enger */
+@media (min-width:901px) and (max-width:1199px){
+  #einstieg [data-ein-plan] p{grid-column:1/-1}
+  [data-ein-wahl] label{grid-template-columns:minmax(0,1fr);align-content:center;gap:4px;min-height:72px;padding-top:8px;padding-bottom:8px}
+  [data-ein-cta]{gap:8px 20px}
+  [data-ein-cta] a{letter-spacing:.1em}
+  [data-ein-cta] a[data-ein-knopf]{padding:0 18px}
+}
+
+/* „Täglich" steht jetzt am Zeilenanfang: Luft für die Ä-Punkte */
+[data-hero-after]>div:last-child{line-height:.98!important}
+
+/* ---- Startseite kurz (Runde 14) ----
+   Nur Ausschnitte; Bausteine in build/start/*.html. Hero und Trainingsbereiche
+   behalten ihre Bewegung, die Klebestrecken sind kürzer: heroFx und areasFx
+   rechnen mit Sektionshöhe minus Klebeblock, die Kurven bleiben also dieselben. */
+[data-hero-sec]{height:170vh!important}
+[data-areas]{height:250vh!important}
+#haltung{padding:clamp(80px,9vw,140px) clamp(18px,4vw,64px) 0}
+[data-mehr]{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;text-decoration:underline;text-decoration-color:#E10600;text-decoration-thickness:1px;text-underline-offset:7px}
+[data-st-label]{display:flex;align-items:center;gap:14px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.26em;color:#9A9AA2}
+[data-st-label]>span{display:block;flex:0 0 auto;width:28px;height:1px;background:#E10600}
+[data-st-text] h2,[data-st-kopf] h2{margin:clamp(18px,2.2vw,32px) 0 0;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(50px,7vw,122px);line-height:.96;text-transform:uppercase;color:#F2EFEA}
+[data-st-text] h2>span,[data-st-kopf] h2>span{color:#E10600}
+[data-st-text] h2>span{display:block}
+[data-st-text] p,[data-st-kopf] p{margin:0;max-width:52ch;font-size:clamp(16px,1.2vw,18.5px);line-height:1.7;color:#C4C4CA;text-wrap:pretty}
+[data-st-team]{max-width:1500px;margin:0 auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,90px);align-items:center}
+[data-st-team] figure{margin:0;aspect-ratio:4/5;overflow:hidden;background:#0E0E11}
+[data-st-team] img,[data-st-bilder] img,[data-tr-bereiche] img{width:100%;height:100%;object-fit:cover;display:block}
+[data-st-text] p{margin-top:clamp(18px,2vw,28px)}
+[data-st-zahlen]{margin:clamp(24px,2.8vw,40px) 0 clamp(12px,1.4vw,20px);padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12)}
+[data-st-zahlen] li{padding:18px 0}
+[data-st-zahlen] li+li{padding-left:clamp(12px,1.6vw,24px);border-left:1px solid rgba(255,255,255,.12)}
+[data-st-zahlen] strong{display:block;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(32px,3.6vw,58px);line-height:1;color:#F2EFEA;white-space:nowrap}
+[data-st-zahlen] i{font-style:normal;color:#E10600}
+[data-st-zahlen] span{display:block;margin-top:6px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#9A9AA2}
+
+[data-st-halle]{max-width:1628px;margin:0 auto;padding:clamp(72px,8vw,130px) clamp(18px,4vw,64px) clamp(40px,4vw,64px)}
+[data-st-kopf]{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:24px clamp(28px,5vw,90px);align-items:end}
+[data-st-bilder]{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(8px,1vw,14px);margin-top:clamp(28px,3.4vw,54px)}
+[data-st-bilder] figure{margin:0;height:clamp(300px,34vw,540px);overflow:hidden;background:#0E0E11}
+[data-st-links]{display:flex;flex-wrap:wrap;gap:0 30px;margin-top:clamp(10px,1vw,16px)}
+
+/* Die drei Preise auf dem roten Vorhang. #preise beginnt erst unter dem
+   Vorhang; der Anker landet eine Bildschirmhöhe höher, auf den Beträgen. */
+#preise:has([data-st-preis]){scroll-margin-top:100vh;scroll-margin-top:100dvh}
+[data-wipe-preise]{align-self:stretch;margin-top:clamp(20px,3vh,44px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(5,5,6,.4);border-bottom:1px solid rgba(5,5,6,.4)}
+[data-wipe-preise] a{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:clamp(14px,2.2vh,24px) clamp(14px,1.6vw,26px);color:#050506;text-align:left;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(28px,2.6vw,44px);line-height:1;text-transform:uppercase}
+[data-wipe-preise] a:first-child{padding-left:0}
+[data-wipe-preise] p{grid-column:1/-1;margin:0;padding:12px 0;border-top:1px solid rgba(5,5,6,.4);font-size:15px;line-height:1.4;color:#fff;text-align:left}
+[data-wipe-preise] a+a{border-left:1px solid rgba(5,5,6,.4)}
+[data-wipe-preise] strong{font-weight:900;text-align:right;white-space:nowrap}
+[data-wipe-preise] small{display:block;margin-top:7px;font-family:'Schibsted Grotesk',system-ui,sans-serif;font-weight:500;font-size:14px;line-height:1.3;text-transform:none;color:#fff}
+[data-wipe-preise] i{font-family:'IBM Plex Mono',monospace;font-style:normal;font-weight:500;font-size:16px}
+:where(html[data-maus]) [data-wipe-preise] a:hover{color:#fff}
+[data-st-preis]{max-width:1628px;margin:0 auto;padding:clamp(26px,3vw,44px) clamp(18px,4vw,64px) clamp(48px,5vw,80px);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:22px 48px}
+[data-st-preis] p{flex:1 1 420px;margin:0;max-width:68ch;font-size:clamp(16px,1.15vw,17.5px);line-height:1.65;color:#fff;text-wrap:pretty}
+
+/* ---- training.html: die drei Bereiche ---- */
+[data-tr-bereiche]{max-width:1500px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,32px)}
+[data-tr-bereiche] figure{margin:0;aspect-ratio:4/5;overflow:hidden;background:#0E0E11}
+[data-tr-bereiche] h2{margin:clamp(16px,1.6vw,24px) 0 0;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(38px,4vw,66px);line-height:.96;text-transform:uppercase;color:#F2EFEA}
+[data-tr-bereiche] p{margin:10px 0 0;max-width:42ch;font-size:16px;line-height:1.65;color:#C4C4CA;text-wrap:pretty}
+
+/* Kästen mit Innenabstand: 1500 px Inhalt plus zweimal 64 px, sonst springt die
+   linke Kante auf großen Bildschirmen gegenüber den Nachbarn um 64 px */
+body[data-sub] #ausstattung>div[style*="max-width:1500px"],#loslegen>div[style*="max-width:1500px"]{max-width:1628px!important}
+[data-gebuehr]{order:-1;flex:1 1 100%;font-size:15px;line-height:1.6;color:#C4C4CA}
+
+@media (min-width:901px){
+  [data-wipe-preise]{opacity:1!important}
+  [data-gal] [data-span="3"]{aspect-ratio:auto!important} /* Höhe vom großen Bild daneben */
+  /* sechs Karten: 3 × 2 statt 4 + 2 mit zwei leeren grauen Feldern */
+  body[data-sub] #ausstattung div:has(>[data-eq-card]){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media (min-width:1200px){
+  [data-leistungen]{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+/* Kleine Laptops: Zeit, Status und Adresse brechen sonst mitten in der Angabe um */
+@media (min-width:901px) and (max-width:1279px){
+  #kontakt [data-kv] [data-zeit]{font-size:clamp(24px,2.5vw,30px)!important;white-space:nowrap}
+  #kontakt [data-kv] [data-text]{font-size:10.5px;letter-spacing:.02em;white-space:nowrap}
+  [data-red-facts]{font-size:10px!important;letter-spacing:.1em!important;white-space:nowrap}
+}
+/* Das Design blendet den Einleitungssatz unter 760 px Höhe aus; ab 621 px ist Platz */
+@media (min-width:901px) and (min-height:621px) and (max-height:760px){
+  [data-red] p{display:block!important}
+}
+@media (max-width:900px){
+  [data-hero-sec]{height:210vh!important} /* kürzer, und die rote Fläche führe zu abrupt weg */
+  [data-st-team],[data-st-kopf],[data-tr-bereiche]{grid-template-columns:minmax(0,1fr)}
+  [data-st-team]{gap:26px}
+  [data-st-team] figure{aspect-ratio:1/1}
+  [data-st-team] img{object-position:50% 12%}
+  [data-st-text] h2,[data-st-kopf] h2{font-size:clamp(44px,14vw,88px)}
+  [data-st-zahlen] li{padding:14px 0}
+  [data-st-halle]{padding-top:56px;padding-bottom:20px}
+  [data-st-bilder]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-st-bilder] figure{height:auto;aspect-ratio:4/3}
+  [data-st-bilder] figure:first-child{grid-column:1/-1;aspect-ratio:3/2}
+  [data-wipe-preise]{grid-template-columns:minmax(0,1fr);margin-top:26px}
+  [data-wipe-preise] a,[data-wipe-preise] a:first-child{padding:13px 0;font-size:30px}
+  [data-wipe-preise] a+a{border-left:0;border-top:1px solid rgba(5,5,6,.4)}
+  [data-st-preis]{padding-top:0;padding-bottom:44px}
+  [data-st-preis]>a{flex:1 1 100%;justify-content:center}
+  [data-tr-bereiche]{gap:36px}
+  /* Standort und Fuß auf dem Telefon: Beschriftung neben statt über dem Wert,
+     die beiden Linklisten nebeneinander — zusammen fast eine Bildschirmhöhe */
+  #kontakt [data-kv]{grid-template-columns:96px minmax(0,1fr)!important;gap:14px!important}
+  #kontakt [data-kv]>span:first-child{font-size:10.5px!important;letter-spacing:.02em!important}
+  #kontakt [data-kv] [data-zeit]{font-size:min(28px,6.8vw)!important;white-space:nowrap}
+  #kontakt [data-kv] [data-text]{letter-spacing:.06em}
+  #haltung>[data-marquee]{margin-top:36px!important}
+  footer>div:first-child{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:26px 18px!important}
+  footer>div:first-child>div:first-child,footer>div:first-child>div:last-child{grid-column:1/-1}
+  [data-tr-bereiche] figure{aspect-ratio:3/2}
+}
+
+@media (max-width:500px){
+  /* „10.000+" lief aus seiner Zelle */
+  [data-stats]>div{padding:14px 10px!important}
+  [data-stats]>div>div:first-child{font-size:27px!important}
+  [data-stats]>div>div:last-child{letter-spacing:.06em!important}
+}
+@media (max-width:359px){
+  body[data-sub] [data-legal] h1{font-size:50px!important} /* „Datenschutz-" passt sonst nicht in 284 px */
+  [data-map-box][data-karte="aus"]{aspect-ratio:auto!important;height:300px}
+  [data-areas-grid] [data-area-count]{display:none!important}
+}
+/* Telefon quer: Preise dreispaltig, sonst fehlt die dritte Zeile */
+@media (max-width:900px) and (orientation:landscape) and (max-height:500px){
+  [data-wipe]{padding-top:88px!important;justify-content:flex-start!important}
+  [data-wipe-label]{display:none!important}
+  [data-wipe-title]{margin-top:0!important;font-size:min(9vw,52px)!important}
+  [data-wipe-preise]{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
+  [data-wipe-preise] a,[data-wipe-preise] a:first-child{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 12px;font-size:22px}
+  [data-wipe-preise] a:first-child{padding-left:0}
+  [data-wipe-preise] a+a{border-top:0;border-left:1px solid rgba(5,5,6,.4)}
+  [data-wipe-preise] small{margin-top:4px;font-size:12px}
+  [data-wipe-preise] i{display:none}
+  [data-wipe-preise] p{padding:8px 0;font-size:13px}
+}
+
+/* Porträt-Platzhalter, falls kein Foto hinterlegt ist */
+[data-bio-mono]{container-type:inline-size;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background-color:#0E0E11;background-image:linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(180deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:25% 20%}
+[data-bio-mono] span{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:62cqw;line-height:1;color:#E10600}
+@media (max-width:900px){
+  /* „Neu hier?": 19 Kästchen breit, Überschrift dreizeilig, Hantel neben „fängt" */
+  #einstieg{--n:19;--vh:4;--zl:5;--k:14px;padding:calc(var(--k)*2.5) 18px 0;scroll-margin-top:34px}
+  @media (min-width:378px){#einstieg{--k:18px}}
+  @supports (width:round(down,100%,1px)){#einstieg{--k:round(down,min((100vw - 36px)/19,28px),1px)}}
+  #einstieg br[data-schmal]{display:inline}
+  [data-ein-tafel]{margin-top:var(--k)}
+  [data-hantel]{--hh:calc(var(--k)*4.6);left:calc(var(--k)*12.2);top:calc(var(--k)*5.7)}
+  [data-hantel] [data-zug="stange"]{min-width:calc(100vw - 18px - var(--k)*12)}
+  [data-ein-plan]{width:auto;grid-template-columns:minmax(0,1fr);margin-top:calc(var(--k)*2)}
+  [data-ein-plan] li{border-top:0;margin:0;padding-bottom:calc(var(--k)*.75);box-shadow:inset 0 1px 0 var(--linie)}
+  [data-ein-plan] li:first-child{box-shadow:inset 0 2px 0 #050506}
+  [data-ein-plan] li:last-child{box-shadow:inset 0 1px 0 var(--linie),0 1px 0 var(--linie)}
+  [data-ein-plan] h3{font-size:calc(var(--k)*1.6)}
+  #einstieg [data-ein-plan] p{padding-top:0}
+  [data-ein-frauen]{--rand:18px;grid-template-columns:minmax(0,1fr);margin:calc(var(--k)*2) -18px 0}
+  [data-ein-frauen] figure{order:1;width:87%;min-height:0;aspect-ratio:1062/860}
+  body[data-sub] [data-ein-frauen] figure{width:100%;aspect-ratio:1/1}
+  [data-ein-text]{display:contents;--vh:3.5;--zl:4.5}
+  #einstieg [data-ein-text]>*{order:3;margin-left:18px;margin-right:18px}
+  #einstieg [data-ein-text]>[data-ein-label]:first-child{order:0;margin-bottom:12px}
+  #einstieg [data-ein-text]>h2{order:2;margin:calc(var(--k)*.5) 18px 0}
+  #einstieg [data-ein-text] h2+p{margin-top:calc(var(--k)*1.9)}
+  [data-ein-wahl] label{grid-template-columns:minmax(0,1fr);align-content:center;gap:4px;min-height:72px;padding-top:8px;padding-bottom:8px}
+  [data-ein-cta]{flex-direction:column;align-items:stretch;gap:6px;margin-top:20px;margin-bottom:36px}
+  [data-ein-cta] a{justify-content:center}
+  /* Handy quer: Foto links, Überschrift und Text daneben */
+  @media (orientation:landscape) and (max-height:500px) and (min-width:480px){
+    #einstieg{--k:20px}
+    #einstieg [data-ein-frauen]{grid-template-columns:52% minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:0}
+    #einstieg [data-ein-frauen] figure{grid-area:1/1/4/2;order:0;width:auto;aspect-ratio:auto}
+    #einstieg [data-ein-text]{--vh:2.5;--zl:3.5}
+    #einstieg [data-ein-text]>*{grid-column:1/-1}
+    #einstieg [data-ein-text]>[data-ein-label]:first-child{grid-area:1/2;margin:20px 18px 0 60px}
+    #einstieg [data-ein-text]>h2{grid-area:2/2;margin:10px 18px 0 60px}
+    #einstieg [data-ein-text]>h2+p{grid-area:3/2;margin:28px 18px 20px 60px}
+  }
+}
+
+/* ---- Biografie (coaching.html), Inhalt aus build/biografie.json ---- */
+[data-bio]{max-width:1500px;margin:0 auto;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,90px);align-items:start;border-top:1px solid rgba(255,255,255,.12);padding-top:clamp(60px,8vw,120px)}
+[data-bio-text]{margin-top:clamp(24px,3vw,40px);max-width:60ch}
+[data-bio-text] p{margin:0;font-size:16.5px;line-height:1.75;color:#C4C4CA;text-wrap:pretty}
+[data-bio-text] p:first-child{font-size:clamp(18px,1.5vw,22px);line-height:1.6;color:#F2EFEA}
+[data-bio-text] p+p{margin-top:1.15em}
+[data-bio-weg]{margin:clamp(30px,3.6vw,52px) 0 0;padding:0;list-style:none;border-top:1px solid rgba(255,255,255,.12)}
+[data-bio-weg] li{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:6px 24px;padding:18px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+[data-bio-weg] li>span{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#C4C4CA;padding-top:.55em}
+[data-bio-weg] strong{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:800;font-size:clamp(24px,2vw,32px);line-height:1;text-transform:uppercase;color:#F2EFEA}
+[data-bio-weg] p{margin:6px 0 0;font-size:15px;line-height:1.6;color:#9A9AA2}
+[data-bio-bild]{position:sticky;top:110px;margin:0;aspect-ratio:4/5;overflow:hidden;background:#0E0E11}
+[data-bio-bild] img{width:100%;height:100%;object-fit:cover;display:block}
+[data-bio-bild] figcaption{position:absolute;left:12px;bottom:12px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#F2EFEA;background:rgba(5,5,6,.6);padding:5px 8px}
+@media (max-width:900px){
+  [data-bio]{grid-template-columns:minmax(0,1fr);padding-top:36px}
+  [data-bio-bild]{position:relative;top:auto;order:-1;aspect-ratio:1/1}
+  [data-bio-bild]:has([data-bio-mono]){aspect-ratio:16/10}
+  [data-bio-bild] [data-bio-mono] span{font-size:40cqw}
+}
+
 /* ---- Unterseiten ---- */
 [data-gal]{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(10px,1.2vw,18px)}
 [data-gal] [data-span="6"]{grid-column:span 6}
@@ -312,4 +695,5 @@ html:not([data-maus]) a:active,html:not([data-maus]) button:active,html:not([dat
   [data-nav],[data-overlay],[data-mbar],[data-progress],[data-boot],[data-if="booting"],svg[aria-hidden="true"],video{display:none!important}
   body{background:#fff!important;color:#000!important}
   main{padding-top:0!important}
+  #einstieg [data-kasten] [data-zug]{display:block!important;visibility:visible!important;animation:none!important}
 }
