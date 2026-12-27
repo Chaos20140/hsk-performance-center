@@ -67,6 +67,12 @@ module.exports.START = [
   ['text-transform:uppercase">Conditioning</h3>', 'text-transform:uppercase">Ausdauer</h3>', 1],
 
   // ---- 05 Preise (der Block läuft auch auf preise.html)
+  // Laufzeiten seit 27.12.2026 wie auf hsk.fitness/uber-uns: 24 und 12 Monate, dazu monatlich kündbar
+  ['>JAHRESMITGLIEDSCHAFT<', '>MITGLIEDSCHAFT 24 MONATE<', 1],
+  ['pro Monat · 12 Monate Laufzeit', 'pro Monat · 24 Monate Laufzeit', 1],
+  ['>6 MONATE<', '>12 MONATE<', 1],
+  ['>HALBJAHRESMITGLIEDSCHAFT<', '>MITGLIEDSCHAFT 12 MONATE<', 1],
+  ['pro Monat · 6 Monate Laufzeit', 'pro Monat · 12 Monate Laufzeit', 1],
   ['>Ergebnisse statt Zufall</h3>', '>Betreuung von Anfang an</h3>', 1],
   ['Individuelle Trainingsstrategie mit klarer Progression', 'Trainingsplan, der zu dir passt und mitwächst', 1],
   ['Fokus auf Leistung, Körperkomposition und Schmerzfreiheit', 'Fokus auf Kraft, Körpergefühl und Schmerzfreiheit', 1],
@@ -74,10 +80,15 @@ module.exports.START = [
   ['Leistungsorientierte Trainingsatmosphäre', 'Respektvolle Atmosphäre', 1],
   ['Community aus ambitionierten Mitgliedern', 'Einsteiger und Erfahrene nebeneinander', 1],
 
+  // Zur Probe trainieren: nach Anruf oder zu den Beratungszeiten, nicht rund um die Uhr (27.12.2026)
+  ['Probetraining ohne Termin', 'Probetraining ohne Verpflichtung', 2],
+  ['Komm vorbei, sieh dir die Geräte an und trainier eine Einheit zur Probe. Ohne Termin, ohne Verpflichtung.',
+   'Ruf kurz an oder komm zu den Beratungszeiten vorbei, sieh dir die Geräte an und trainier eine Einheit zur Probe. Ohne Verpflichtung.', 1],
+
   // ---- 08 Standort. „Rund zehn Gehminuten" stimmt nicht: Strackestraße 22 liegt
   // laut Google Maps gut 200 m Luftlinie vom Marktplatz.
   ['Rund zehn Gehminuten vom Marktplatz Brilon, am Rand der Innenstadt. Einfach reinkommen. Wir zeigen dir die Fläche und du trainierst eine Einheit zur Probe.',
-   'Nur wenige Gehminuten vom Marktplatz Brilon. Komm einfach rein: Wir zeigen dir alles in Ruhe und du trainierst eine Einheit zur Probe.', 1],
+   'Nur wenige Gehminuten vom Marktplatz Brilon. Komm zu den Beratungszeiten rein: Wir zeigen dir alles in Ruhe und du trainierst eine Einheit zur Probe.', 1],
 
   // ---- Zeiten. Öffnungszeiten in der Schreibweise des Google-Profils (06:00–00:00), Beratung nach
   // hsk.fitness/uber-uns, beides am 27.12.2026 nachgesehen. Kurz „06–24" nur im großen Hero-Satz und

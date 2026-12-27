@@ -450,7 +450,7 @@ function build() {
   {
     const card = 'href="Mitglied werden.dc.html" style="margin-top:auto;';
     must(count(new RegExp(card.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), body) === 3, 'expected 3 price-card links');
-    const ziel = ['jahr', 'halbjahr', 'monat'];
+    const ziel = ['zweijahre', 'einjahr', 'monat'];
     let k = 0;
     body = body.split(card).map((part, i, arr) => i < arr.length - 1 ? part + 'href="Mitglied werden.dc.html?ziel=' + ziel[k++] + '" style="margin-top:auto;' : part).join('');
     const partner = 'href="Mitglied werden.dc.html" style="display:inline-flex;align-items:center;gap:12px;background:#E10600;color:#fff;padding:15px 24px;';
@@ -730,7 +730,7 @@ function build() {
   emit({
     file: 'index.html',
     title: 'HSK Performance Center — Fitnessstudio in Brilon',
-    desc: 'Fitnessstudio in Brilon für den Einstieg und für Erfahrene: persönliche Einweisung, Personal Training, Probetraining ohne Termin. Täglich 06:00–00:00 Uhr.'
+    desc: 'Fitnessstudio in Brilon für den Einstieg und für Erfahrene: persönliche Einweisung, Personal Training, Probetraining ohne Verpflichtung. Täglich 06:00–00:00 Uhr.'
   }, {
     boot: true,
     // „Derselbe Dienstag": eigener Abschnitt mit eigenem CSS und Skript, nur auf der Startseite
@@ -759,7 +759,7 @@ function build() {
     'Probetraining, Beratung vor Ort und aktuelle Termine im HSK Performance Center Brilon.',
     { pre: renderTermine });
   subPage('preise.html', 'Preise — HSK Performance Center',
-    'Mitgliedschaft ab 49,90 € im Monat: Jahr, Halbjahr oder monatlich kündbar — immer derselbe Umfang. Alle Details, einmalige Gebühr, Tageskarte, Wellhub.',
+    'Mitgliedschaft ab 49,90 € im Monat: 24 Monate, 12 Monate oder monatlich kündbar — immer derselbe Umfang. Alle Details, einmalige Gebühr, Tageskarte, Wellhub.',
     { pre: (s) => einsetzen(einsetzen(s, '<!--PREISE-->', preiseBlock(voll)), '<!--PARTNER-->', ohneNummer(abschnitt(voll, 'partner'), '06 — PARTNER')) });
   subPage('training.html', 'Training & Geräte — HSK Performance Center',
     'Kraft, Athletik und Ausdauer unter einem Dach: geführte Geräte, Racks, Plattformen, eigene Sprintbahn und Laufbänder im Studio in Brilon.',
@@ -902,7 +902,7 @@ function startseite(voll) {
   // Sektion nötig ist. Die Beträge kommen aus den Preiskarten des Designs.
   const betraege = (abschnitt(voll, 'preise').match(/line-height:\.85">\d+,\d\d</g) || []).map(s => s.match(/\d+,\d\d/)[0]);
   must(betraege.length === 3, 'expected 3 prices, got ' + betraege.length);
-  const modelle = [['Jahr', '12 Monate Laufzeit', 'jahr'], ['Halbjahr', '6 Monate Laufzeit', 'halbjahr'], ['Monat', 'Monatlich kündbar', 'monat']];
+  const modelle = [['24 Monate', 'Laufzeit', 'zweijahre'], ['12 Monate', 'Laufzeit', 'einjahr'], ['Monatlich', 'kündbar', 'monat']];
   let vorhang = cutBlock(abschnitt(voll, 'ausstattung'), '<div data-wipe ', 'div', 'wipe').block;
   vorhang = vorhang.replace(/<div data-wipe-sub [^\n]*<\/div>/, () => '<div data-wipe-sub data-wipe-preise>' + modelle.map(([n, z, k], i) =>
     '\n        <a href="Mitglied werden.dc.html?ziel=' + k + '"><span>' + n + '<small>' + z + '</small></span><strong>' + betraege[i] + '&nbsp;€<small>pro Monat</small></strong><i aria-hidden="true">→</i></a>').join('') + '\n        <p>zzgl. einmalig 129,00&nbsp;€ Gebühr</p>\n      </div>');
@@ -1698,7 +1698,7 @@ ${patchLogic(logicJs).trim().replace(/^/gm, '  ')}
     var form = document.querySelector('[data-form]');
     if (!form) return;
     app.state.sent = false; app.state.notSent = true;
-    // ?ziel=jahr|halbjahr|monat|coaching|partner|probetraining wählt das Anliegen vor
+    // ?ziel=zweijahre|einjahr|monat|coaching|partner|probetraining wählt das Anliegen vor
     try {
       var want = new URLSearchParams(location.search).get('ziel');
       var sel = form.querySelector('[data-ziel]');

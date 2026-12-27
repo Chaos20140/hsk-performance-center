@@ -630,7 +630,7 @@
     var form = document.querySelector('[data-form]');
     if (!form) return;
     app.state.sent = false; app.state.notSent = true;
-    // ?ziel=jahr|halbjahr|monat|coaching|partner|probetraining wählt das Anliegen vor
+    // ?ziel=zweijahre|einjahr|monat|coaching|partner|probetraining wählt das Anliegen vor
     try {
       var want = new URLSearchParams(location.search).get('ziel');
       var sel = form.querySelector('[data-ziel]');

@@ -1,9 +1,9 @@
 [
   {
-    "wann": "Jederzeit",
-    "zusatz": "Täglich 06:00–00:00 Uhr",
+    "wann": "Kurz anrufen",
+    "zusatz": "oder zu den Beratungszeiten",
     "titel": "Probetraining",
-    "text": "Ohne Termin vorbeikommen, die Fläche ansehen und eine Einheit mittrainieren. Wir zeigen dir die Geräte, du entscheidest danach.",
+    "text": "Fläche ansehen und eine Einheit mittrainieren, ohne Verpflichtung. Wir zeigen dir die Geräte, du entscheidest danach.",
     "status": "laufend",
     "ctaText": "Anfragen",
     "ctaHref": "Mitglied werden.dc.html?ziel=probetraining"
