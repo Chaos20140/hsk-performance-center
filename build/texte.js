@@ -5,11 +5,19 @@
    Jeder Eintrag: [Originaltext, neuer Text, erwartete Anzahl im Original].
    Stimmt die Anzahl nicht, bricht der Build ab. Die Zeichenketten sind so lang
    gewählt, dass sie nur die gemeinte Stelle treffen.
-   Regel: nur Angebote nennen, die es wirklich gibt. */
+   Regel: nur Angebote nennen, die es wirklich gibt.
+   <span data-hide-m> = dieser Teil des Satzes erscheint nur am Computer (Runde 14). Der Satz
+   muss auch ohne ihn stimmen. */
 module.exports.START = [
-  // ---- Hero
+  // ---- Hero. Titel seit 27.12.2026 mit Namen statt „Kein Studio. Ein Center.". Die Zeile
+  // „Brilon — seit 2001" entfällt: der Ort steht im Titel, und 2001 gilt für Steve, nicht fürs Studio
+  ['<div style="display:flex;align-items:center;gap:14px;font-family:\'IBM Plex Mono\',monospace;font-size:11px;letter-spacing:.26em;color:#050506;animation:hs-in .9s cubic-bezier(.16,1,.3,1) 2.35s both"><span style="display:block;width:28px;height:1px;background:#050506"></span>BRILON — SEIT 2001</div>', '', 1],
+  ['<span style="display:block;overflow:hidden"><span style="display:block;animation:hs-rise 1.1s cubic-bezier(.16,1,.3,1) 2.4s both">Kein Studio.</span></span>',
+   '<span data-hero-name style="display:block;overflow:hidden"><span style="display:block;animation:hs-rise 1.1s cubic-bezier(.16,1,.3,1) 2.4s both">HSK Performance Center.</span></span><span style="display:block;overflow:hidden"><span style="display:block;animation:hs-rise 1.1s cubic-bezier(.16,1,.3,1) 2.5s both">Dein Studio</span></span>', 1],
+  ['<span style="display:block;overflow:hidden"><span style="display:block;animation:hs-rise 1.1s cubic-bezier(.16,1,.3,1) 2.55s both">Ein Center.</span></span>',
+   '<span style="display:block;overflow:hidden"><span style="display:block;animation:hs-rise 1.1s cubic-bezier(.16,1,.3,1) 2.62s both">in Brilon.</span></span>', 1],
   ['Krafttraining, Personal Training und echte Betreuung. Kein Vertragsdruck, keine Warteschlange, kein Verkaufsgespräch beim Reinkommen.',
-   'Ob erster Tag oder zehntes Jahr: Hier bekommst du echte Betreuung, einen Plan, der zu dir passt, und die Zeit, die du brauchst.', 1],
+   'Ob erster Tag oder zehntes Jahr: Hier bekommst du echte Betreuung<span data-hide-m>, einen Plan, der zu dir passt, und die Zeit, die du brauchst</span>.', 1],
 
   // Zeitangabe auf dem Hero-Film: „Täglich 06–24." bleibt in einer Zeile
   ['</span> Täglich 06–24<span style="color:#E10600">.</span></div>', '</span> <span style="white-space:nowrap">Täglich 06–24<span style="color:#E10600">.</span></span></div>', 1],
@@ -21,12 +29,12 @@ module.exports.START = [
   // ---- 03 Trainingsbereiche (die Texte dürfen aufgeklappt höchstens 160 px hoch sein)
   ['Drei Flächen.<br>Ein Anspruch.', 'Drei Flächen.<br>Dein Tempo.', 1],
   ['Grundübungen, Maschinen, Kabelzüge, saubere Progression. Für Aufbau, Wettkampf oder einfach dafür, stärker zu werden.',
-   'Geräte, Kabelzüge und freie Gewichte. Wir zeigen dir die Technik in Ruhe. Für mehr Kraft im Alltag.', 1],
+   'Geräte, Kabelzüge und freie Gewichte. <span data-hide-m>Wir zeigen dir die Technik in Ruhe. </span>Für mehr Kraft im Alltag.', 1],
   ['Eigene Sprint- und Sledbahn, Schlitten, Kettlebells und freie Fläche. Athletik statt Zirkeltraining nach Stoppuhr.',
-   'Eigene Sprintbahn, Kettlebells und viel freie Fläche. Für mehr Beweglichkeit, Stabilität und Koordination.', 1],
+   'Eigene Sprintbahn, Kettlebells und viel freie Fläche.<span data-hide-m> Für mehr Beweglichkeit, Stabilität und Koordination.</span>', 1],
   ['transition:color .4s ease">Conditioning</div>', 'transition:color .4s ease">Ausdauer</div>', 1],
   ['Laufbänder, Ski Erg, Rudergerät und Air Bike. Kurz, hart, und danach ist Schluss.',
-   'Laufbänder, Rudergerät, Ski Erg und Air Bike. Zum Warmwerden, zum Abschalten oder für mehr Kondition.', 1],
+   'Laufbänder, Rudergerät, Ski Erg und Air Bike.<span data-hide-m> Zum Warmwerden, zum Abschalten oder für mehr Kondition.</span>', 1],
   ['<img src="assets/p-cardio.jpg" alt="Conditioning"', '<img src="assets/p-cardio.jpg" alt="Laufbänder im Ausdauerbereich"', 1],
   // Der Bühnenfilm „Kreuzheben" (schwere Stange, breite Unterarme) ist genau das
   // Bild, das abschreckt. Stattdessen der Blick auf die Geräte.
@@ -71,9 +79,17 @@ module.exports.START = [
   ['Rund zehn Gehminuten vom Marktplatz Brilon, am Rand der Innenstadt. Einfach reinkommen. Wir zeigen dir die Fläche und du trainierst eine Einheit zur Probe.',
    'Nur wenige Gehminuten vom Marktplatz Brilon. Komm einfach rein: Wir zeigen dir alles in Ruhe und du trainierst eine Einheit zur Probe.', 1],
 
+  // ---- Zeiten. Öffnungszeiten in der Schreibweise des Google-Profils (06:00–00:00), Beratung nach
+  // hsk.fitness/uber-uns, beides am 27.12.2026 nachgesehen. Kurz „06–24" nur im großen Hero-Satz und
+  // in der Zahlenreihe. Weitere Stellen: FAQ unten, build.js, events.json, build/pages/*.html
+  ['>TÄGLICH 06 — 24 UHR</span>', '>TÄGLICH 06:00–00:00 UHR</span>', 1],
+  ['>Täglich 06 — 24 Uhr</span>', '>Täglich 06:00–00:00</span>', 1],
+  ['Täglich 06–24 Uhr</span>', 'Täglich 06:00–00:00 Uhr</span>', 2],
+  ['15:30 — 20:30', '16:00 — 20:00', 1],
+
   // ---- 09 Loslegen (Schlussband, auch auf den Unterseiten)
   ['Schreib kurz, was du vorhast. Wir melden uns persönlich und stimmen Probetraining und Mitgliedschaft in Ruhe ab.',
-   'Schreib kurz, was du dir wünschst. Wir melden uns persönlich und klären alles in Ruhe, auch wenn du noch nicht weißt, wo du anfangen sollst.', 1],
+   'Schreib kurz, was du dir wünschst. Wir melden uns persönlich<span data-hide-m> und klären alles in Ruhe, auch wenn du noch nicht weißt, wo du anfangen sollst</span>.', 1],
 
   // ---- Fuß und Leiste
   ['Leistungsorientiertes Fitnessstudio im Hochsauerlandkreis. Qualität statt Masse.',
@@ -101,7 +117,7 @@ module.exports.FAQ = [
   ['Brauche ich für das Training einen Termin?',
    'Zum Trainieren nicht. Für ein ausführliches Beratungs- oder Coachinggespräch ist ein Anruf vorab sinnvoll.'],
   ['Wann habt ihr geöffnet?',
-   'Täglich von 06:00 bis 24:00 Uhr, auch samstags und sonntags.'],
+   'Täglich 06:00–00:00 Uhr, auch samstags und sonntags.'],
   ['Kann ich als Gast trainieren?',
    'Ja, das geht unkompliziert. Die Tageskarte gibt es vor Ort, bitte Bargeld mitbringen. Wellhub-Mitglieder trainieren ab dem Silver-Paket.'],
   ['Wo kann ich parken?',

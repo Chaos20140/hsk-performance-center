@@ -243,7 +243,45 @@ function processFragment(html, hoverPrefix, counter) {
     fs.existsSync(path.join(OUT, 'assets', name + '-m.mp4'))
       ? m + ' data-src-mobile="assets/' + name + '-m.mp4"'
       : m);
-  return { html, rules: hv.rules };
+  return { html: luft(html), rules: hv.rules };
+}
+
+/* Die Plakatschrift steht enger als 1,0. Ä, Ö, Ü ragen 0,95 em hoch (ein H nur 0,81), Komma und
+   Semikolon 0,14 em tief: Beides stößt dann in die Nachbarzeile. Solche Überschriften bekommen
+   data-luft und damit in site.css genug Abstand, auch künftige. "2" heißt: beides im selben Text.
+   Kartentitel (h3, h4, div, span) mit gleichem style bekommen denselben Wert, sonst stünde einer
+   in der Reihe tiefer als seine Nachbarn. */
+function luft(html) {
+  const re = /<(h[1-4]|div|span)( [^>]*Big Shoulders Display[^>]*)>([\s\S]*?)<\/\1>/g;
+  const reihe = {};
+  const stil = (tag, attr) => /^h[12]$/.test(tag) ? '' : (/ style="([^"]*)"/.exec(attr) || [])[1];
+  const bedarf = (attr, inhalt) => {
+    const text = inhalt.replace(/<[^>]*>/g, '').replace(/&[a-z]+;/g, '');
+    if (!(parseFloat((/line-height:([\d.]+)/.exec(attr) || [])[1]) <= 1.1) || !/[a-zäöü]{2}/i.test(text)) return 0;
+    return /[äöüÄÖÜ]/.test(text) ? (/[,;]/.test(text) ? 2 : 1) : /[,;]/.test(text) ? 1 : 0;
+  };
+  html.replace(re, (m, tag, attr, inhalt) => {
+    const s = stil(tag, attr);
+    if (s) reihe[s] = Math.max(reihe[s] || 0, bedarf(attr, inhalt));
+    return m;
+  });
+  return html.replace(re, (m, tag, attr, inhalt) => {
+    const n = Math.max(bedarf(attr, inhalt), reihe[stil(tag, attr)] || 0);
+    return n && !/ data-luft/.test(attr) ? m.replace('<' + tag, '<' + tag + (n > 1 ? ' data-luft="2"' : ' data-luft')) : m;
+  });
+}
+
+/* Dunkler Film hinter dem Kopf einer Unterseite: <!--FILM:name--> in build/pages/*.html.
+   Dateien: assets/bg-name.mp4 (1280 px), bg-name-m.mp4 (854 px), bg-name.jpg (erstes Bild).
+   Geladen und gestartet wird er erst von kopfFilm() im Skript, ohne Skript steht das Bild.
+   Das Bild liegt als Hintergrund dahinter, nicht als poster: WebKit nimmt das poster schon beim
+   Laden weg und zeigt bis zum ersten Filmbild Schwarz. */
+function filmEinsetzen(src) {
+  return src.replace(/<!--FILM:([a-z-]+)-->/g, (m, n) => {
+    for (const e of ['.mp4', '-m.mp4', '.jpg']) must(fs.existsSync(path.join(OUT, 'assets', 'bg-' + n + e)), 'head film missing: bg-' + n + e);
+    return '<div data-kopf-film style="background-image:url(assets/bg-' + n + '.jpg)"><video muted loop playsinline preload="none" data-src="assets/bg-' + n + '.mp4"></video></div>' +
+      '<button data-kopf-pause type="button" aria-label="Hintergrundfilm anhalten" hidden></button>';
+  });
 }
 
 /* ------------------------------------------------------------- head bits */
@@ -474,7 +512,7 @@ function build() {
   {
     const tel = '<span style="white-space:nowrap">0160 90285812, täglich 06–24 Uhr.</span>';
     must(body.indexOf(tel) > -1, 'FAQ intro not found');
-    body = body.replace(tel, '<span style="white-space:nowrap"><a href="tel:+4916090285812" style="color:#F2EFEA;border-bottom:1px solid rgba(225,6,0,.6)">0160 90285812</a>, täglich 06–24 Uhr.</span>');
+    body = body.replace(tel, '<span style="white-space:nowrap"><a href="tel:+4916090285812" style="color:#F2EFEA;border-bottom:1px solid rgba(225,6,0,.6)">0160 90285812</a></span>'); // ohne Uhrzeit: die Halle ist bis 0 Uhr offen, das Telefon nicht besetzt
   }
 
   // Überschriften-Hierarchie: der Preise-Titel ist im Design der Wipe (ein <div>);
@@ -650,16 +688,19 @@ function build() {
     return '<!DOCTYPE html>\n<html lang="de">\n<head>\n' + head(meta) + '\n<style>\n' +
       '/* --- Design-System (aus dem Claude-Design-Original) --- */\n' + designCss + '\n' +
       '/* --- style-hover → :hover (' + rules.length + ') --- */\n' + hoverCss(rules) + '\n' +
-      '/* --- Produktionsschicht --- */\n' + siteCss + '\n</style>\n' +
+      '/* --- Produktionsschicht --- */\n' + siteCss + (opts.css ? '\n' + opts.css : '') + '\n</style>\n' +
       '<noscript><style>\n' +
+      'body:not([data-sub]) #preise{margin-top:0!important}\n' +
       '/* Ohne Skript: kein Vorhang, kein Menü-Overlay, keine Fortschrittsleiste, kein Reel */\n' +
       '[data-if="booting"],[data-progress],[data-mbar],[data-reel-toggle]{display:none!important}\n' +
       '[data-nav]{animation:none!important;background:rgba(5,5,6,.72)!important}\n' +
+      '@media (max-width:900px){body:has([data-kopf-film]) [data-nav]{background:#050506!important}}\n' +
       '[style*="animation"]{animation-delay:0s!important}\n' +
       '/* Der Öffnungsstatus kommt aus Skript — ohne Skript steht die feste Zeit */\n' +
-      '[data-text="statusText"]::after{content:"TÄGLICH 06 — 24 UHR"}\n' +
+      '[data-text="statusText"]::after{content:"TÄGLICH 06:00–00:00 UHR"}\n' +
       '/* Der rote Vorhang trägt die Preise — ohne Skript steht er offen */\n' +
       '[data-wipe]{clip-path:none!important;position:relative!important}\n' +
+      '@media (max-width:900px){body:not([data-sub]) [data-areas]{height:auto!important}body:not([data-sub]) #ausstattung{height:auto!important;margin-top:0!important}}\n' +
       '/* Aufklappbares steht ohne Skript offen */\n' +
       '[data-faq-body]{max-height:none!important}[data-faq-icon]{display:none!important}\n' +
       '[data-area-copy]{max-height:none!important;opacity:1!important;margin-top:14px!important}\n' +
@@ -676,6 +717,7 @@ function build() {
       chrome.grain + '\n' +
       '<script src="assets/js/site.js"></script>\n' +
       '<script src="assets/js/marquee.js"></script>\n' +
+      (opts.skript ? '<script src="assets/js/' + opts.skript + '"></script>\n' : '') +
       '</body>\n</html>\n';
   }
 
@@ -688,13 +730,20 @@ function build() {
   emit({
     file: 'index.html',
     title: 'HSK Performance Center — Fitnessstudio in Brilon',
-    desc: 'Fitnessstudio in Brilon für den Einstieg und für Erfahrene: persönliche Einweisung, Personal Training, Probetraining ohne Termin. Täglich 06–24 Uhr.'
-  }, { boot: true, main: main.html });
+    desc: 'Fitnessstudio in Brilon für den Einstieg und für Erfahrene: persönliche Einweisung, Personal Training, Probetraining ohne Termin. Täglich 06:00–00:00 Uhr.'
+  }, {
+    boot: true,
+    // „Derselbe Dienstag": eigener Abschnitt mit eigenem CSS und Skript, nur auf der Startseite
+    main: einsetzen(main.html, '<section id="einstieg"', read(path.join(__dirname, 'start', 'dienstag.html')).trim() + '\n\n<section id="einstieg"'),
+    css: read(path.join(__dirname, 'dienstag.css')).trim(),
+    skript: 'dienstag.js'
+  });
 
   // Unterseiten: eigener Inhalt aus build/pages/, Schlussband aus der Startseite
   const subPage = (file, title, desc, extra) => {
     let src = read(path.join(__dirname, 'pages', file));
     if (extra && extra.pre) src = extra.pre(src);
+    src = filmEinsetzen(src);
     const c = { n: 0 };
     const f = processFragment(src, file.replace(/\.html$/, '').replace(/[^a-z]/g, '') + '-', c);
     const mainHtml = f.html + (extra && extra.noBand ? '' : '\n' + band.html);
@@ -723,7 +772,7 @@ function build() {
       return einsetzen(stiftEinsetzen(s), '<!--FAQ-->', ohneNummer(abschnitt(voll, 'faq'), '07 — FAQ', 'HÄUFIGE FRAGEN'));
     } });
   subPage('mitglied-werden.html', 'Mitglied werden — HSK Performance Center',
-    'Probetraining oder Mitgliedschaft anfragen. Wir melden uns persönlich — täglich 06–24 Uhr, Strackestraße 22, Brilon.',
+    'Probetraining oder Mitgliedschaft anfragen. Wir melden uns persönlich. Strackestraße 22, Brilon, täglich 06:00–00:00 Uhr geöffnet.',
     { noBand: true, mbar: false });
 
   // Rechtsseiten aus den v1-Quellen (Text unverändert), Gestaltung im neuen System
@@ -740,7 +789,7 @@ function build() {
 
   // ---------------------------------------------------------------- site.js
   writeSiteJs(logic.js);
-  fs.copyFileSync(path.join(__dirname, 'marquee.js'), path.join(OUT, 'assets', 'js', 'marquee.js'));
+  for (const n of ['marquee.js', 'dienstag.js']) fs.copyFileSync(path.join(__dirname, n), path.join(OUT, 'assets', 'js', n));
 
   buildStatic(pages);
 
@@ -825,9 +874,29 @@ function stiftEinsetzen(html) {
    Unterseiten). Hero, Trainingsbereiche und Schlussband kommen unverändert aus dem
    Design, der Rest aus build/start/*.html. Was hier fehlt, steht vollständig auf
    training.html, neu-hier.html, preise.html und coaching.html. */
+/* Google-Bewertungen: Zahlen und Texte stehen in build/stimmen.js */
+function stimmenHtml() {
+  const S = require('./stimmen');
+  const e = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  must(/^[1-5],\d$/.test(S.note) && Number.isInteger(S.anzahl) && S.stand, 'stimmen.js: note, anzahl, stand');
+  must(/^https:\/\/www\.google\.com\/maps\?cid=\d+$/.test(S.link), 'stimmen.js: link');
+  must(S.stimmen.length && S.stimmen.every((s) => s.text && s.name), 'stimmen.js: jede Stimme braucht text und name');
+  const stern = [0, 1, 2, 3, 4].map((i) => '<path transform="translate(' + i * 22 + ')" d="M10 0l3 6.6 7 .8-5.2 4.9 1.4 7.1L10 15.9l-6.2 3.5 1.4-7.1L0 7.4l7-.8z"/>').join('');
+  return '  <div data-stimmen>\n' +
+    '    <div data-stimmen-kopf>\n' +
+    '      <p><strong>' + e(S.note).replace(',', '<i>,</i>') + '</strong><svg viewBox="0 0 108 20" aria-hidden="true">' + stern + '</svg><span data-sr> von 5 Sternen</span></p>\n' +
+    '      <a href="' + e(S.link) + '" target="_blank" rel="noopener noreferrer">' + S.anzahl + ' Bewertungen bei Google <span aria-hidden="true">↗</span></a>\n' +
+    '    </div>\n' +
+    '    <ul data-stimmen-liste>\n' + S.stimmen.map((s) =>
+      '      <li><blockquote>„' + e(s.text) + '“</blockquote><cite>' + e(s.name) + '</cite></li>\n').join('') +
+    '    </ul>\n' +
+    '    <p data-stimmen-hinweis>Auswahl aus den Google-Rezensionen, Stand ' + e(S.stand) + '. Die Rezensionen werden nicht überprüft.</p>\n' +
+    '  </div>';
+}
+
 function startseite(voll) {
   const teil = (n) => read(path.join(__dirname, 'start', n + '.html')).trim();
-  const haltung = einsetzen(teil('haltung'), '<!--LAUFBAND-->', cutBlock(abschnitt(voll, 'haltung'), '<div data-marquee', 'div', 'marquee').block);
+  const haltung = einsetzen(einsetzen(teil('haltung'), '<!--STIMMEN-->', stimmenHtml()), '<!--LAUFBAND-->', cutBlock(abschnitt(voll, 'haltung'), '<div data-marquee', 'div', 'marquee').block);
 
   // Roter Vorhang: trägt jetzt auch die drei Preise, damit dafür keine eigene
   // Sektion nötig ist. Die Beträge kommen aus den Preiskarten des Designs.
@@ -850,7 +919,7 @@ function startseite(voll) {
   let faq = ohneNummer(abschnitt(voll, 'faq'), '07 — FAQ', '06 — FRAGEN')
     .replace(/^ *<div style="border-bottom:1px solid rgba\(255,255,255,\.12\)"><div data-faq-head [^\n]*\n/gm, (z) => TEXTE.FAQ[i++][2] ? z : '');
   must(i === TEXTE.FAQ.length && count(/data-faq-head/g, faq) === 3, 'FAQ rows for the landing: ' + count(/data-faq-head/g, faq));
-  const nummer = /(täglich 06–24 Uhr\.<\/span><\/p>)/;
+  const nummer = /(>0160 90285812<\/a><\/span><\/p>)/;
   must(count(new RegExp(nummer.source, 'g'), faq) === 1, 'FAQ intro end not found');
   faq = faq.replace(nummer, '$1\n      <a data-mehr href="Neu hier.dc.html#faq">Alle Fragen <span aria-hidden="true">→</span></a>');
 
@@ -865,12 +934,23 @@ function startseite(voll) {
   must(weg.test(kontakt), 'closing line of kontakt not found');
   kontakt = kontakt.replace(weg, '');
 
-  return [abschnitt(voll, 'top'), haltung, stiftEinsetzen(teil('einstieg')), abschnitt(voll, 'training'), ausstattung, teil('preise'), faq, kontakt, abschnitt(voll, 'loslegen')].join('\n\n');
+  // Handy (Runde 14): zwei Wege wandern ans Ende ihres Abschnitts, der Ort steht unter der Straße.
+  // [data-nur-m] gibt es nur bis 900 px, die Gegenstücke für den Computer tragen data-hide-m oder
+  // werden in site.css („Handy schlank") ausgeblendet.
+  const training = einsetzen(abschnitt(voll, 'training'), '<div data-areas-foot', '<a data-mehr data-nur-m href="Training.dc.html">Alle Bereiche und Geräte <span aria-hidden="true">→</span></a>\n      <div data-areas-foot');
+  const faqEnde = /(\n  <\/div>\s*<\/section>\s*)$/;
+  must(faqEnde.test(faq), 'FAQ end not found');
+  faq = faq.replace(faqEnde, '\n    <a data-mehr data-nur-m href="Neu hier.dc.html#faq">Alle Fragen <span aria-hidden="true">→</span></a>$1');
+  const strasse = /(22<span style="color:#E10600">\.<\/span><\/h2>)/;
+  must(count(new RegExp(strasse.source, 'g'), kontakt) === 1, 'street headline not found');
+  kontakt = kontakt.replace(strasse, '$1\n    <p data-nur-m data-ort>59929 Brilon</p>');
+
+  return [abschnitt(voll, 'top'), haltung, stiftEinsetzen(teil('einstieg')), training, ausstattung, teil('preise'), faq, kontakt, abschnitt(voll, 'loslegen')].join('\n\n');
 }
 
 /* training.html: Texte der drei Bereiche und das Geräteraster aus dem Design */
 function trainingSeite(src, voll) {
-  const texte = (abschnitt(voll, 'training').match(/<p data-area-copy [^>]*>[^<]+<\/p>/g) || []).map(p => p.replace(/<[^>]+>/g, ''));
+  const texte = (abschnitt(voll, 'training').match(/<p data-area-copy [^>]*>[^\n]+?<\/p>/g) || []).map(p => p.replace(/<[^>]+>/g, ''));
   must(texte.length === 3, 'expected 3 area texts');
   ['KRAFT', 'ATHLETIK', 'AUSDAUER'].forEach((k, i) => { src = einsetzen(src, '<!--' + k + '-->', texte[i]); });
   const eq = abschnitt(voll, 'ausstattung');
@@ -962,13 +1042,13 @@ function legalPage(srcName, h1, intro, otherHref, otherLabel) {
     // Die Erklärung muss zur Site passen — diese Sätze stehen in der Quelle und werden hier festgenagelt
     const verweise = 'Facebook (Fußbereich, Termine) sowie auf Google Maps bzw. Apple Karten (Kartenbereich)';
     must(inner.indexOf(verweise) > -1, 'external links sentence missing');
-    // Der Fußbereich verlinkt seit 14.09.2026 auch Axion Studio — die Erklärung nennt es
-    inner = inner.replace(verweise, 'Facebook (Fußbereich, Termine), auf Google Maps bzw. Apple Karten (Kartenbereich) sowie auf die Website von Axion Studio (Fußbereich)');
+    // Fußbereich verlinkt Axion Studio (14.09.2026), Startseite die Google-Bewertungen (27.12.2026)
+    inner = inner.replace(verweise, 'Facebook (Fußbereich, Termine), auf Google Maps bzw. Apple Karten (Kartenbereich), auf unsere Google-Bewertungen (Startseite) sowie auf die Website von Axion Studio (Fußbereich)');
     must(inner.indexOf('Google kann im eingebetteten Kartenfenster eigene Cookies setzen') > -1, 'maps cookie sentence missing');
     must(inner.indexOf('Ihr Anliegen (z.&nbsp;B. Probetraining') > -1, 'form field sentence missing');
     const stand = 'Stand: 2. September 2026';
     must(inner.indexOf(stand) > -1, 'Stand not found');
-    inner = inner.replace(stand, 'Stand: 14. September 2026');
+    inner = inner.replace(stand, 'Stand: 27. Dezember 2026');
     must(!/Platzhalter|\[ … \]/.test(inner), 'placeholder note still present');
   }
 
@@ -1173,7 +1253,7 @@ function patchLogic(js) {
         "    let mapOk = false; try { mapOk = localStorage.getItem('hsk.map.consent') === '1'; } catch (e) {}\n" +
         "    if (mapOk && document.querySelector('[data-if=\"mapOn\"]')) this.setState({ mapOn: true });\n" +
         "    // HSK-PATCH 7: Tab im Hintergrund → Reel anhalten, kein Nachladen ins Leere\n" +
-        "    this._onVis = () => { if (!this.reel) return; if (document.hidden) this.setReelPaused(true); else if ((window.scrollY || 0) < window.innerHeight && !this.reel.userPaused) this.setReelPaused(false); };\n" +
+        "    this._onVis = () => { if (!this.reel) return; if (document.hidden) this.setReelPaused(true); else if ((this._heroP === undefined ? (window.scrollY || 0) < window.innerHeight : parseFloat(this._heroP) < 1) && !this.reel.userPaused) this.setReelPaused(false); };\n" +
         "    document.addEventListener('visibilitychange', this._onVis);", 'mount tail');
 
   // 5) Drei Dinge an der Kopfleiste auf einmal (ein Patch, weil sie dieselbe
@@ -1381,7 +1461,21 @@ function patchLogic(js) {
         "    }", 'pinFx detection');
   patch("jetzt - this._docAt > 250", "jetzt - this._docAt > 500", 'doc height interval');
 
-  must(count(/HSK-PATCH/g, js) === 38, 'expected 38 HSK-PATCH markers, got ' + count(/HSK-PATCH/g, js));
+  // 42) Öffnungsstatus in der Schreibweise des Google-Profils
+  patch("statusText: open ? 'JETZT GEÖFFNET · BIS 24 UHR' : 'GESCHLOSSEN · ÖFFNET 06 UHR',", "statusText: open ? 'JETZT GEÖFFNET · BIS 00:00 UHR' : 'GESCHLOSSEN · ÖFFNET 06:00 UHR', // HSK-PATCH 42", 'status hours');
+  // 40) Preise am Handy früher zeigen: vorher blieb die rote Fläche bis 94 % Breite leer
+  patch("(p - (0.42 + i * 0.09)) / 0.3)", "(p - (0.28 + i * 0.07)) / 0.28)", 'wipe words earlier');
+  patch("(p - 0.78) / 0.2))); sub.style.pointerEvents = p > 0.88 ? '' : 'none'; } // HSK-PATCH 36", "(p - 0.58) / 0.2))); sub.style.pointerEvents = p > 0.72 ? '' : 'none'; } // HSK-PATCH 36 + HSK-PATCH 40", 'wipe prices earlier');
+  // 41) Wer den Film im Hero anhält, will auch in den drei Bereichen Ruhe: dort bleibt das Foto
+  patch("      if (on) { if (!v.getAttribute('src'))", "      if (on && !(this._mobile && this.reel && this.reel.userPaused)) { if (!v.getAttribute('src')) /* HSK-PATCH 41 */", 'areasFx user pause');
+  // 39) Handy: die letzte Bildschirmhöhe der Bereiche gehört dem roten Vorhang, der sich
+  //     darüberzieht (site.css „Handy schlank"). Die drei Bereiche teilen sich nur den Rest,
+  //     und sobald der Vorhang ganz zu ist, läuft dahinter kein Film mehr.
+  patch("    const span = r.height - (grid ? this._h(grid, vh) : vh);", "    const span = r.height - (grid ? this._h(grid, vh) : vh) - (this._mobile ? vh : 0); // HSK-PATCH 39", 'areasFx curtain');
+  patch("        const span = sec.offsetHeight - vh;", "        const span = sec.offsetHeight - vh * (window.innerWidth <= 900 ? 2 : 1); // HSK-PATCH 39b", 'goArea curtain');
+  patch("    if (r.top > vh || r.bottom < 0) {", "    if (r.top > vh || r.bottom < (this._mobile ? vh + 1 : 0)) { // HSK-PATCH 39c", 'areasFx covered');
+
+  must(count(/HSK-PATCH/g, js) === 44, 'expected 44 HSK-PATCH markers, got ' + count(/HSK-PATCH/g, js));
   return js;
 }
 
@@ -1664,6 +1758,60 @@ ${patchLogic(logicJs).trim().replace(/^/gm, '  ')}
       var rest = eq.getBoundingClientRect().bottom - window.innerHeight;
       if (rest > 1) window.scrollBy(0, rest);
     });
+    // Am Handy liegt der Vorhang über den drei Bereichen. Wer mit der Tastatur zurückgeht,
+    // hätte den Fokus dahinter — dann rollt die Seite vor den Beginn des Vorhangs.
+    var bereiche = document.querySelector('[data-areas]');
+    if (bereiche) bereiche.addEventListener('focusin', function (e) {
+      var zu = 2 * window.innerHeight - eq.getBoundingClientRect().bottom;
+      if (window.innerWidth <= 900 && zu > 0 && e.target.matches(':focus-visible')) window.scrollBy(0, -zu);
+    });
+  }
+
+  /* Untere Leiste am Handy: Im Schlussband stehen dieselben zwei Wege noch einmal, dort und
+     im Fuß fährt sie weg (html[data-ende], site.css „Handy schlank"). */
+  function leisteAmEnde() {
+    var los = document.getElementById('loslegen'), fuss = document.querySelector('footer');
+    if (!los || !fuss || !window.IntersectionObserver) return;
+    var da = [false, false];
+    var io = new IntersectionObserver(function (e) {
+      e.forEach(function (x) { da[x.target === los ? 0 : 1] = x.isIntersecting; });
+      document.documentElement.toggleAttribute('data-ende', da[0] || da[1]);
+    }, { rootMargin: '0px 0px -100px 0px' });
+    io.observe(los); io.observe(fuss);
+  }
+
+  /* Dunkler Film im Kopf der Unterseiten. Läuft nur im Bild und im sichtbaren Tab. Bei
+     reduzierter Bewegung, Datensparen oder 2G steht das Bild, der Knopf startet ihn trotzdem. */
+  function kopfFilm() {
+    var f = document.querySelector('[data-kopf-film]'), v = f && f.querySelector('video'), k = document.querySelector('[data-kopf-pause]');
+    if (!v || !k || !window.IntersectionObserver) return;
+    var netz = navigator.connection || {};
+    var will = !netz.saveData && !/(^|-)2g$/.test(netz.effectiveType || '') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var imBild = false;
+    function los() {
+      if (!will || !imBild || document.hidden) { v.pause(); return; }
+      if (!v.getAttribute('src')) { v.muted = true; v.src = (window.innerWidth <= 900 && v.dataset.srcMobile) || v.dataset.src; }
+      if (v.error) v.load(); // nach einem Verbindungsabriss neu versuchen
+      var p = v.play();
+      if (p && p.catch) p.catch(function () {}); // Stromsparmodus am iPhone: Bild bleibt, Knopf zeigt „abspielen"
+    }
+    function knopf() {
+      k.toggleAttribute('data-steht', v.paused);
+      k.setAttribute('aria-label', v.paused ? 'Hintergrundfilm abspielen' : 'Hintergrundfilm anhalten');
+    }
+    ['play', 'pause'].forEach(function (n) { v.addEventListener(n, knopf); });
+    v.addEventListener('playing', function () { f.setAttribute('data-laeuft', ''); });
+    k.addEventListener('click', function () { will = v.paused; los(); });
+    document.addEventListener('visibilitychange', los);
+    window.addEventListener('pageshow', los);
+    var start = function () {
+      knopf();
+      k.hidden = false; // vorher könnte er noch nichts bewirken
+      new IntersectionObserver(function (e) { imBild = e[e.length - 1].isIntersecting; los(); }).observe(f);
+    };
+    // Erst die Seite, dann der Film
+    if (document.readyState === 'complete') setTimeout(start, 300);
+    else window.addEventListener('load', function () { setTimeout(start, 300); });
   }
 
   /* Menü schließen, wenn man die Seite verlässt (sonst steht es nach „Zurück"
@@ -1797,6 +1945,8 @@ ${patchLogic(logicJs).trim().replace(/^/gm, '  ')}
     menueWaechter();
     hellWaechter();
     vorhangFokus();
+    leisteAmEnde();
+    kopfFilm();
     wire();
     bootForm();
     app.__render();
@@ -1882,7 +2032,7 @@ a:hover{background:#F2EFEA;color:#050506}
   <div class="in">
     <div class="eyebrow"><span></span>FEHLER 404 — SEITE NICHT GEFUNDEN</div>
     <h1>Nicht<em>.</em> Hier<em>.</em></h1>
-    <p>Diese Seite gibt es nicht — vielleicht ein alter Link oder ein Tippfehler. Die Halle steht aber noch: Strackestraße 22, täglich 06–24 Uhr.</p>
+    <p>Diese Seite gibt es nicht — vielleicht ein alter Link oder ein Tippfehler. Die Halle steht aber noch: Strackestraße 22, täglich 06:00–00:00 Uhr.</p>
     <a href="${BASE}">Zur Startseite <span aria-hidden="true">→</span></a>
   </div>
 </main>

@@ -57,7 +57,7 @@
       let mapOk = false; try { mapOk = localStorage.getItem('hsk.map.consent') === '1'; } catch (e) {}
       if (mapOk && document.querySelector('[data-if="mapOn"]')) this.setState({ mapOn: true });
       // HSK-PATCH 7: Tab im Hintergrund → Reel anhalten, kein Nachladen ins Leere
-      this._onVis = () => { if (!this.reel) return; if (document.hidden) this.setReelPaused(true); else if ((window.scrollY || 0) < window.innerHeight && !this.reel.userPaused) this.setReelPaused(false); };
+      this._onVis = () => { if (!this.reel) return; if (document.hidden) this.setReelPaused(true); else if ((this._heroP === undefined ? (window.scrollY || 0) < window.innerHeight : parseFloat(this._heroP) < 1) && !this.reel.userPaused) this.setReelPaused(false); };
       document.addEventListener('visibilitychange', this._onVis);
       this.bootReel();
     }
@@ -314,12 +314,12 @@
       if (!sec) return;
       const r = rIn || sec.getBoundingClientRect();
       // HSK-PATCH 11: außerhalb des Sichtfelds kein Bereichs-Video
-      if (r.top > vh || r.bottom < 0) {
+      if (r.top > vh || r.bottom < (this._mobile ? vh + 1 : 0)) { // HSK-PATCH 39c
         if (this._activeArea !== -1) { this._activeArea = -1; this._qa('[data-area-media] video').forEach((v) => { if (!v.paused) v.pause(); }); }
         return;
       }
       const grid = this._q('[data-areas-grid]');
-      const span = r.height - (grid ? this._h(grid, vh) : vh);
+      const span = r.height - (grid ? this._h(grid, vh) : vh) - (this._mobile ? vh : 0); // HSK-PATCH 39
       const p = Math.min(0.999, Math.max(0, -r.top / Math.max(1, span)));
       const idx = Math.min(2, Math.floor(p * 3));
       if (idx === this._activeArea) return;
@@ -337,7 +337,7 @@
         m.style.opacity = on ? '1' : '0';
         const v = m.querySelector('video');
         if (!v) return;
-        if (on) { if (!v.getAttribute('src')) v.src = (this._mobile && v.dataset.srcMobile) || v.dataset.src; /* HSK-PATCH 34 */ v.muted = true; v.loop = true; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); v.style.opacity = '1'; }
+        if (on && !(this._mobile && this.reel && this.reel.userPaused)) { if (!v.getAttribute('src')) /* HSK-PATCH 41 */ v.src = (this._mobile && v.dataset.srcMobile) || v.dataset.src; /* HSK-PATCH 34 */ v.muted = true; v.loop = true; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); v.style.opacity = '1'; }
         else if (!v.paused) { v.pause(); }
       });
       this._qa('[data-area-count]').forEach((c) => { c.textContent = '0' + (idx + 1) + ' / 03'; });
@@ -357,9 +357,9 @@
       if (this._mobile) {
         w.style.clipPath = 'inset(0 ' + ((1 - q) * 100).toFixed(2) + '% 0 0)';
         if (t) t.style.transform = 'none';
-        words.forEach((el, i) => { const k = Math.min(1, Math.max(0, (p - (0.42 + i * 0.09)) / 0.3)); const e = 1 - Math.pow(1 - k, 3); el.style.transform = 'translate3d(0,' + ((1 - e) * 110).toFixed(1) + '%,0)'; });
+        words.forEach((el, i) => { const k = Math.min(1, Math.max(0, (p - (0.28 + i * 0.07)) / 0.28)); const e = 1 - Math.pow(1 - k, 3); el.style.transform = 'translate3d(0,' + ((1 - e) * 110).toFixed(1) + '%,0)'; });
         if (lab) lab.style.opacity = String(Math.min(1, Math.max(0, (p - 0.35) / 0.25)));
-        if (sub) { sub.style.opacity = String(Math.min(1, Math.max(0, (p - 0.78) / 0.2))); sub.style.pointerEvents = p > 0.88 ? '' : 'none'; } // HSK-PATCH 36
+        if (sub) { sub.style.opacity = String(Math.min(1, Math.max(0, (p - 0.58) / 0.2))); sub.style.pointerEvents = p > 0.72 ? '' : 'none'; } // HSK-PATCH 36 + HSK-PATCH 40
       } else {
         w.style.clipPath = 'inset(' + ((1 - q) * 100).toFixed(2) + '% 0 0 0)';
         if (t) t.style.transform = 'translate3d(0,' + ((1 - q) * 60).toFixed(1) + 'px,0)';
@@ -383,7 +383,7 @@
         menu: this.state.menu,
         mapOn: this.state.mapOn,
         mapOff: !this.state.mapOn,
-        statusText: open ? 'JETZT GEÖFFNET · BIS 24 UHR' : 'GESCHLOSSEN · ÖFFNET 06 UHR',
+        statusText: open ? 'JETZT GEÖFFNET · BIS 00:00 UHR' : 'GESCHLOSSEN · ÖFFNET 06:00 UHR', // HSK-PATCH 42
         navHover: (e) => {
           const el = e.currentTarget, red = document.querySelector('[data-red]');
           let onRed = false;
@@ -402,7 +402,7 @@
           const sec = document.querySelector('[data-areas]');
           if (!sec) return;
           const vh = window.innerHeight, top = sec.getBoundingClientRect().top + window.scrollY;
-          const span = sec.offsetHeight - vh;
+          const span = sec.offsetHeight - vh * (window.innerWidth <= 900 ? 2 : 1); // HSK-PATCH 39b
           window.scrollTo({ top: top + span * (i / 3 + 0.08), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); // HSK-PATCH 35
         },
         toggleFaq: (e) => {
@@ -690,6 +690,60 @@
       var rest = eq.getBoundingClientRect().bottom - window.innerHeight;
       if (rest > 1) window.scrollBy(0, rest);
     });
+    // Am Handy liegt der Vorhang über den drei Bereichen. Wer mit der Tastatur zurückgeht,
+    // hätte den Fokus dahinter — dann rollt die Seite vor den Beginn des Vorhangs.
+    var bereiche = document.querySelector('[data-areas]');
+    if (bereiche) bereiche.addEventListener('focusin', function (e) {
+      var zu = 2 * window.innerHeight - eq.getBoundingClientRect().bottom;
+      if (window.innerWidth <= 900 && zu > 0 && e.target.matches(':focus-visible')) window.scrollBy(0, -zu);
+    });
+  }
+
+  /* Untere Leiste am Handy: Im Schlussband stehen dieselben zwei Wege noch einmal, dort und
+     im Fuß fährt sie weg (html[data-ende], site.css „Handy schlank"). */
+  function leisteAmEnde() {
+    var los = document.getElementById('loslegen'), fuss = document.querySelector('footer');
+    if (!los || !fuss || !window.IntersectionObserver) return;
+    var da = [false, false];
+    var io = new IntersectionObserver(function (e) {
+      e.forEach(function (x) { da[x.target === los ? 0 : 1] = x.isIntersecting; });
+      document.documentElement.toggleAttribute('data-ende', da[0] || da[1]);
+    }, { rootMargin: '0px 0px -100px 0px' });
+    io.observe(los); io.observe(fuss);
+  }
+
+  /* Dunkler Film im Kopf der Unterseiten. Läuft nur im Bild und im sichtbaren Tab. Bei
+     reduzierter Bewegung, Datensparen oder 2G steht das Bild, der Knopf startet ihn trotzdem. */
+  function kopfFilm() {
+    var f = document.querySelector('[data-kopf-film]'), v = f && f.querySelector('video'), k = document.querySelector('[data-kopf-pause]');
+    if (!v || !k || !window.IntersectionObserver) return;
+    var netz = navigator.connection || {};
+    var will = !netz.saveData && !/(^|-)2g$/.test(netz.effectiveType || '') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var imBild = false;
+    function los() {
+      if (!will || !imBild || document.hidden) { v.pause(); return; }
+      if (!v.getAttribute('src')) { v.muted = true; v.src = (window.innerWidth <= 900 && v.dataset.srcMobile) || v.dataset.src; }
+      if (v.error) v.load(); // nach einem Verbindungsabriss neu versuchen
+      var p = v.play();
+      if (p && p.catch) p.catch(function () {}); // Stromsparmodus am iPhone: Bild bleibt, Knopf zeigt „abspielen"
+    }
+    function knopf() {
+      k.toggleAttribute('data-steht', v.paused);
+      k.setAttribute('aria-label', v.paused ? 'Hintergrundfilm abspielen' : 'Hintergrundfilm anhalten');
+    }
+    ['play', 'pause'].forEach(function (n) { v.addEventListener(n, knopf); });
+    v.addEventListener('playing', function () { f.setAttribute('data-laeuft', ''); });
+    k.addEventListener('click', function () { will = v.paused; los(); });
+    document.addEventListener('visibilitychange', los);
+    window.addEventListener('pageshow', los);
+    var start = function () {
+      knopf();
+      k.hidden = false; // vorher könnte er noch nichts bewirken
+      new IntersectionObserver(function (e) { imBild = e[e.length - 1].isIntersecting; los(); }).observe(f);
+    };
+    // Erst die Seite, dann der Film
+    if (document.readyState === 'complete') setTimeout(start, 300);
+    else window.addEventListener('load', function () { setTimeout(start, 300); });
   }
 
   /* Menü schließen, wenn man die Seite verlässt (sonst steht es nach „Zurück"
@@ -823,6 +877,8 @@
     menueWaechter();
     hellWaechter();
     vorhangFokus();
+    leisteAmEnde();
+    kopfFilm();
     wire();
     bootForm();
     app.__render();

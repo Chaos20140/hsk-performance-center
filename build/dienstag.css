@@ -1,0 +1,202 @@
+
+/* ---- „Derselbe Dienstag" ----
+   Ein Gedanke trägt alles: Die Schrift wird stärker. Dieselben fünf Momente, dünn und
+   grau am Anfang, fett und hell am Ende. Dazu geht in der Halle langsam das Licht an. */
+#dienstag{position:relative;isolation:isolate;overflow:hidden;overflow:clip;background:#050506;color:#F2EFEA;padding:clamp(92px,11vh,124px) clamp(18px,4vw,64px) clamp(36px,5vh,60px)}
+[data-di-licht]{position:absolute;z-index:-1;inset:0;opacity:0;transition:opacity 1.1s ease}
+[data-kurz],[data-di-nacht]{display:none}
+[data-di-licht] img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+/* oben bleibt es länger dunkel, sonst steht die rote Überschrift auf roten Gestellen */
+[data-di-licht]::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,5,6,.82),rgba(5,5,6,.5)),linear-gradient(#050506 24%,transparent 42%,transparent 60%,#050506)}
+#dienstag[data-stufe="1"] [data-di-licht]{opacity:.22}#dienstag[data-stufe="2"] [data-di-licht]{opacity:.5}#dienstag[data-stufe="3"] [data-di-licht]{opacity:.9}
+[data-di-inner]{display:grid;grid-template:"titel titel titel" "ein ein stopps" "tag tag tag" "notiz zug zug"/minmax(0,.74fr) minmax(0,.26fr) minmax(0,1fr);gap:0 clamp(24px,4vw,64px);max-width:1500px;margin:0 auto}
+#dienstag h2,#dienstag [data-di-satzfeld] p,[data-di-zug] strong{font-family:'Big Shoulders Display',Impact,sans-serif;text-transform:uppercase}
+#dienstag h2{grid-area:titel;display:flex;flex-wrap:wrap;gap:0 .24em;margin:0 0 clamp(10px,1vw,16px);font-weight:900;font-size:clamp(48px,6vw,96px);line-height:1!important}
+[data-di-wann]{display:grid;flex:1 1 auto;color:#E10600}
+#dienstag [data-s]{grid-area:1/1}
+#dienstag [data-di-ehrlich]{grid-area:ein;max-width:62ch;margin:0 0 clamp(16px,1.6vw,26px);font-size:clamp(15px,1.15vw,18px);line-height:1.5;color:#D6D3CE;text-wrap:pretty}
+
+/* Die vier Zeitpunkte stehen über dem Tag, damit man sofort sieht, dass es weitergeht */
+[data-di-stopps]{grid-area:stopps;align-self:center;display:grid;grid-template-columns:repeat(4,auto);margin:0 0 clamp(16px,1.6vw,26px);padding:0;border:0;min-width:0}
+[data-di-stopps] label{position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+[data-di-stopps] input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+[data-di-stopps] span{width:100%;padding:16px 0;text-align:center;white-space:nowrap;font-family:'IBM Plex Mono',monospace;font-size:14px;letter-spacing:.02em;color:#D6D3CE;box-shadow:inset 0 2px 0 rgba(255,255,255,.2);transition:color .2s,box-shadow .3s}
+[data-di-stopps] input:checked+span{color:#fff;box-shadow:inset 0 4px 0 #E10600}
+[data-di-stopps] input:focus-visible+span{outline:2px solid #F2EFEA;outline-offset:-2px}
+:where(html[data-maus]) [data-di-stopps] label:hover span{color:#fff}
+
+/* Die fünf Momente */
+[data-di-tag]{grid-area:tag;margin:0;padding:0;list-style:none}
+[data-di-tag] li{position:relative;display:grid;grid-template-columns:clamp(72px,8vw,120px) minmax(0,1fr);align-items:center;border-top:1px solid rgba(255,255,255,.14)}
+[data-di-tag] li:last-child{border-bottom:1px solid rgba(255,255,255,.14)}
+[data-di-tag] time{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.08em;color:#A6A6AE}
+[data-di-satzfeld]{display:grid;overflow:hidden;font-size:clamp(28px,4.05vw,62px);line-height:1;padding:.2em 0 .18em}
+#dienstag [data-di-satzfeld] p{margin:0;font-size:inherit;line-height:inherit;text-wrap:balance}
+[data-di-satzfeld] span{display:inline-block}
+[data-di-satzfeld] [data-s="0"]{font-weight:250;color:#A6A6AE}
+[data-di-satzfeld] [data-s="1"]{font-weight:400;color:#C4C4CA}
+[data-di-satzfeld] [data-s="2"]{font-weight:650;color:#E2DFDA}
+[data-di-satzfeld] [data-s="3"]{font-weight:900;color:#F2EFEA}
+/* Der Moment, auf den alles zuläuft: Jetzt ist man selbst, wen man fragt */
+[data-di-tag] li:nth-child(4)::before{content:"";position:absolute;z-index:-1;inset:-1px -100vw;background:#E10600;transform:scaleX(0);transform-origin:0 50%}
+#dienstag[data-stufe="3"] li:nth-child(4)::before{transform:none}
+#dienstag[data-stufe] li:nth-child(4) [data-s="3"]{color:#050506}
+#dienstag[data-stufe="3"] li:nth-child(4) time{color:#fff}
+
+/* Weiter: Der Knopf ist die Griffstelle einer Langhantel. Jede Scheibe steht für vier Wochen
+   dranbleiben (nicht für Kilos), die roten für Woche 4, 12 und 52. Nach außen werden sie kleiner,
+   die letzte ist der rote Verschluss. Wer hält, zieht an der Stange:
+   Sie biegt sich, und nach einem Jahr geht sie hoch. */
+[data-di-zug]{--seite:clamp(160px,17vw,270px);--hoch:clamp(120px,9.6vw,150px);--weg:90px;grid-area:zug;position:relative;margin-top:clamp(30px,2.8vw,42px);padding-bottom:1px}
+[data-di-zug]::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:rgba(255,255,255,.26)}
+[data-di-stange]{position:relative;isolation:isolate;display:flex;align-items:center;height:var(--hoch);transform:translateY(calc(var(--p,0)*-5px))}
+[data-di-stange]::before{content:"";position:absolute;z-index:-1;left:calc(var(--seite) - 4px);right:calc(var(--seite) - 4px);top:50%;height:8px;margin-top:-4px;background:linear-gradient(#8d8d94,#e9e9ec 30%,#8a8a91 62%,#3f3f45)}
+[data-di-seite]{position:relative;flex:0 0 var(--seite);display:flex;align-items:center;height:100%;padding:0 10px 0 16px;box-sizing:border-box;transform-origin:0 50%;transform:rotate(calc(var(--p,0)*1.5deg))}
+[data-di-seite="l"]{flex-direction:row-reverse;padding:0 16px 0 10px;transform-origin:100% 50%;transform:rotate(calc(var(--p,0)*-1.5deg));--weg:-90px}
+[data-di-seite]::before{content:"";position:absolute;z-index:-1;inset:50% 0 auto;height:14px;margin-top:-7px;background:linear-gradient(#77777e,#d9d9dd 30%,#7b7b82 62%,#333338)}
+[data-di-seite]::after{content:"";position:absolute;left:4px;top:50%;width:8px;height:30px;margin-top:-15px;background:linear-gradient(90deg,#f0f0f2,#8a8a91)}
+[data-di-seite="l"]::after{left:auto;right:4px}
+[data-di-seite] i{--d:0ms;flex:1 1 0;min-width:0;height:var(--h,84%);border-radius:2px;background:linear-gradient(90deg,#74747b,#3c3c42 45%,#141416 88%,#050506);box-shadow:inset 0 2px 0 rgba(255,255,255,.22),inset 0 -2px 0 rgba(0,0,0,.5);opacity:calc(var(--f,0)*4);transform:translateX(calc((1 - var(--f,0))*var(--weg)))}
+[data-di-seite] i:nth-child(n+5){--h:78%}[data-di-seite] i:nth-child(n+7){--h:70%}[data-di-seite] i:nth-child(n+9){--h:60%}[data-di-seite] i:nth-child(n+11){--h:48%}
+[data-di-seite] :is(i:nth-child(1),i:nth-child(3),i:nth-child(13)){--h:100%;flex-grow:2;background:linear-gradient(90deg,#ff4a3d,#E10600 45%,#8a0400 88%,#3a0200)}
+[data-di-seite] i:nth-child(13){--h:34%}
+[data-di-halten],[data-di-los]{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:76px;margin:0 8px;padding:0 10px;border:2px solid #F2EFEA;border-radius:0;background:#050506;color:#F2EFEA;text-align:center;cursor:pointer;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .15s,color .15s}
+[data-di-los][hidden],[data-di-halten][hidden]{display:none}
+[data-gedrueckt] [data-di-halten]{background:#F2EFEA;color:#050506}
+:where(html[data-maus]) [data-di-halten]:hover{background:#F2EFEA;color:#050506}
+/* die Seite färbt Links beim Darüberfahren rot, das wäre hier rot auf rot */
+#dienstag [data-di-los],#dienstag [data-di-los]:hover{background:#E10600;border-color:#E10600;color:#fff}
+:where(html[data-maus]) #dienstag [data-di-los]:hover{background:#F2EFEA;border-color:#F2EFEA;color:#050506}
+[data-di-zug] strong{font-weight:900;font-size:clamp(28px,2.6vw,38px);line-height:.95}
+[data-di-zug] small{white-space:nowrap;font-family:'IBM Plex Mono',monospace;font-size:14px;line-height:1.1;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+[data-oben] [data-di-stange]{transform:translateY(-15px)}
+[data-oben] [data-di-seite="l"]{transform:rotate(-1.6deg)}
+[data-oben] [data-di-seite="r"]{transform:rotate(1.6deg)}
+[data-di-notiz]{grid-area:notiz;align-self:center;display:grid;margin-top:clamp(20px,2.2vw,32px);font-size:clamp(16px,1.25vw,19px);line-height:1.5}
+#dienstag [data-di-notiz] p{margin:0;max-width:52ch;font-size:inherit;color:#F2EFEA;text-wrap:pretty}
+
+/* Ohne Skript: der Dienstag wie immer und ein Jahr später untereinander, keine Knöpfe */
+#dienstag:not([data-stufe]) :is([data-s="1"],[data-s="2"],[data-di-zug],[data-di-stopps]){display:none}
+#dienstag:not([data-stufe]) [data-s="3"]{grid-area:2/1}
+
+/* Mit Skript: immer nur ein Zustand; der Wechsel läuft vom Morgen bis in die Nacht */
+#dienstag[data-stufe] [data-s]{visibility:hidden;opacity:0}
+#dienstag[data-stufe] [data-s][data-ist="da"]{visibility:visible;opacity:1}
+@media (prefers-reduced-motion:no-preference){
+  #dienstag[data-stufe] [data-s]{transform:translateY(70%);transition:transform .38s cubic-bezier(.5,0,.75,0),opacity .3s,visibility 0s .4s;transition-delay:calc(var(--i,0)*85ms),calc(var(--i,0)*85ms),calc(var(--i,0)*85ms + .4s)}
+  #dienstag[data-stufe] [data-s][data-ist="vorbei"]{transform:translateY(-70%)}
+  #dienstag[data-stufe] [data-s][data-ist="da"]{transform:none;transition:transform .6s cubic-bezier(.16,1,.3,1),opacity .25s,visibility 0s;transition-delay:calc(var(--i,0)*85ms + .16s),calc(var(--i,0)*85ms + .16s),calc(var(--i,0)*85ms)}
+  [data-di-tag] li:nth-child(4)::before{transition:transform .7s cubic-bezier(.16,1,.3,1)}
+  #dienstag[data-stufe="3"] li:nth-child(4)::before{transition-delay:.45s}
+  [data-di-stange],[data-di-seite]{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+  [data-di-seite] i{transition:transform .42s cubic-bezier(.22,1.25,.4,1) var(--d),opacity .16s linear var(--d)}
+  [data-di-zieht] :is([data-di-stange],[data-di-seite],i){transition:none}
+  /* die erste Scheibe schaut einmal kurz herein: Hier geht etwas drauf */
+  [data-di-zug][data-wink] i:first-child{animation:di-wink 1.3s ease-in-out .4s}
+  /* Kreuzheben: Erst biegt sich die Stange, dann lösen sich die Scheiben vom Boden und federn nach */
+  [data-oben] [data-di-stange]{animation:di-heben 1.25s var(--heb,.1s) backwards}
+  [data-oben] [data-di-seite="l"]{--b:-1deg;animation:di-biegen 1.25s var(--heb,.1s) backwards}
+  [data-oben] [data-di-seite="r"]{--b:1deg;animation:di-biegen 1.25s var(--heb,.1s) backwards}
+}
+@keyframes di-wink{0%,100%{opacity:0;transform:translateX(var(--weg))}35%,60%{opacity:1;transform:translateX(calc(var(--weg)*.3))}}
+@keyframes di-heben{0%{transform:none;animation-timing-function:cubic-bezier(.4,0,.7,.4)}30%{transform:translateY(-7px);animation-timing-function:cubic-bezier(.2,.6,.3,1)}58%{transform:translateY(-21px)}76%{transform:translateY(-13px)}90%{transform:translateY(-16px)}100%{transform:translateY(-15px)}}
+@keyframes di-biegen{0%{transform:none;animation-timing-function:cubic-bezier(.4,0,.7,.4)}30%{transform:rotate(calc(var(--b)*4))}48%{transform:rotate(calc(var(--b)*4.4))}66%{transform:rotate(calc(var(--b)*.2))}82%{transform:rotate(calc(var(--b)*2.4))}100%{transform:rotate(calc(var(--b)*1.6))}}
+
+@media (max-width:900px){
+  #dienstag{padding:88px 18px 40px}
+  [data-di-inner]{grid-template:"titel" "ein" "stopps" "tag" "zug" "notiz"/minmax(0,1fr)}
+  #dienstag h2{font-size:clamp(34px,11.9vw,92px);line-height:.98!important;margin-bottom:10px}
+  [data-di-wann]{flex-basis:100%}
+  #dienstag [data-di-ehrlich]{margin-bottom:12px;line-height:1.42}
+  [data-di-stopps]{align-self:auto;margin-bottom:4px}
+  [data-di-tag] li{grid-template-columns:56px minmax(0,1fr)}
+  [data-di-satzfeld]{align-items:center;font-size:clamp(23px,6.7vw,46px);min-height:2.2em;padding:.12em 0 .08em}
+  /* dünne Striche sind am Handy nur gut 1 px breit: etwas kräftiger beginnen */
+  [data-di-satzfeld] [data-s="0"]{font-weight:320;color:#B8B8BF}[data-di-satzfeld] [data-s="1"]{font-weight:460}
+  /* der Knopf braucht 180px für „Probetraining", der Rest gehört den Scheiben */
+  [data-di-zug]{--seite:min(100px,calc((100vw - 190px)/2));--hoch:100px;--weg:70px;margin:22px -18px 0}[data-di-seite="l"]{--weg:-70px}
+  [data-di-seite]{padding:0 6px 0 11px}[data-di-seite="l"]{padding:0 11px 0 6px}
+  [data-di-seite]::after{left:2px;width:6px}[data-di-seite="l"]::after{left:auto;right:2px}
+  [data-di-halten],[data-di-los]{min-height:66px;margin:0 5px;padding:0 6px}
+  [data-di-notiz]{align-self:auto;margin-top:10px;min-height:3em}
+}
+@media (max-width:359px){
+  [data-di-stopps] span{font-size:12.5px;letter-spacing:0}
+  [data-di-zug]{--seite:calc((100vw - 172px)/2)}[data-di-zug] strong{font-size:25px}[data-di-zug] small{font-size:13px}
+}
+/* Handy quer: Tag links, Steuerung rechts, damit man beim Tippen sieht, was sich ändert */
+@media (max-height:500px) and (min-width:560px){
+  #dienstag{padding:76px 18px 24px}
+  [data-di-inner]{grid-template:"titel titel" "ein ein" "tag stopps" "tag zug" "tag notiz" 1fr/minmax(0,1.35fr) minmax(0,1fr);gap:0 24px}
+  #dienstag h2{font-size:36px;margin-bottom:4px}[data-di-wann]{flex-basis:auto}
+  #dienstag [data-di-ehrlich]{max-width:none;margin-bottom:8px;font-size:14px}
+  [data-di-stopps]{margin:0}[data-di-stopps] label{min-height:44px}[data-di-stopps] span{font-size:12px;letter-spacing:0;padding:13px 0}
+  [data-di-tag] li{grid-template-columns:52px minmax(0,1fr)}
+  [data-di-tag] li:nth-child(4)::before{right:-12px}
+  [data-di-satzfeld]{font-size:clamp(18px,2.7vw,26px);min-height:0;padding:.3em 0 .26em}
+  [data-di-zug]{--seite:72px;--hoch:78px;margin:20px -12px 0 0}[data-di-halten],[data-di-los]{min-height:54px}[data-di-zug] strong{font-size:23px}
+  [data-di-notiz]{margin-top:8px;min-height:0}#dienstag [data-di-notiz] p{font-size:15px}
+}
+/* Handy hoch: ein Bildschirm, eine Szene. Vom Tag bleibt nur der Abend, groß im Bild der Halle, in der
+   langsam das Licht angeht. Darunter die Zeitleiste wie bei einem Video und immer die ganze Hantel. */
+@media (max-width:600px) and (orientation:portrait){
+  #dienstag :is([data-lang],[data-di-notiz]){display:none}#dienstag span[data-kurz]{display:inline}
+  #dienstag{--satz:min(calc((100vw - 36px)*.1),52px);display:grid;min-height:calc(100vh - 56px);padding:82px 18px 0}
+  [data-di-inner]{width:100%;grid-template:"titel" auto "ein" auto "szene" minmax(160px,1fr) "stopps" auto "zug" auto/minmax(0,1fr)}
+  #dienstag h2{font-size:min(11.9vw,66px);line-height:1.02!important;margin-bottom:6px}
+  #dienstag [data-di-ehrlich]{margin:0 0 12px;max-width:none;font-size:14px;line-height:1.35}
+  /* zweimal dasselbe Bild: dunkel und grau (fertige Datei), darüber hell und farbig */
+  [data-di-nacht],[data-di-licht]{display:block;position:relative;z-index:-1;inset:auto;grid-area:szene;margin:0 -18px;overflow:hidden}
+  [data-di-inner] :is([data-di-nacht],[data-di-licht]) img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+  [data-di-licht]{will-change:opacity}
+  #dienstag [data-di-licht]::after{content:none}
+  #dienstag[data-stufe="1"] [data-di-licht]{opacity:.24}#dienstag[data-stufe="2"] [data-di-licht]{opacity:.55}#dienstag[data-stufe="3"] [data-di-licht]{opacity:1}
+  #dienstag [data-di-klein]{display:block;grid-area:szene;align-self:start;margin:0 -18px;padding:7px 18px 22px;background:linear-gradient(rgba(5,5,6,.72),transparent);color:#E2DFDA;font-size:12px;line-height:16px}
+  [data-di-tag]{grid-area:szene;align-self:end;margin:0 -18px}
+  [data-di-tag] li:not(:nth-child(4)){display:none}
+  [data-di-tag] li:nth-child(4){z-index:0;grid-template:"zeit zahl" auto "satz satz" auto/auto minmax(0,1fr);gap:0 14px;overflow:hidden;padding:44px 18px 10px;border:0;background:linear-gradient(transparent,rgba(5,5,6,.8) 36%)}
+  [data-di-tag] li:nth-child(4)::before{inset:34px 0 0}
+  [data-di-tag] time{grid-area:zeit;color:#F2EFEA;font-size:14px;line-height:18px;letter-spacing:.02em}
+  [data-di-satzfeld]{grid-area:satz;min-height:0;padding:4px 0 0;font-size:var(--satz);line-height:1}
+  [data-di-satzfeld] span{display:block}
+  [data-di-satzfeld] [data-s="0"]{color:#D6D3CE}
+  /* rechts neben der Uhrzeit: wie viele Trainings geschafft sind, beim Halten die laufende Woche */
+  #dienstag [data-di-zahl]{display:grid;grid-area:zahl;text-align:right;font-size:14px;line-height:18px}
+  #dienstag[data-stufe] li:nth-child(4) [data-di-zahl]>*{grid-area:1/1;margin:0;font-size:inherit;line-height:inherit;color:#fff}
+  [data-di-woche]{visibility:hidden;font-family:'IBM Plex Mono',monospace;font-weight:500;font-variant-numeric:tabular-nums}
+  #dienstag[data-zaehlt] [data-di-woche]{visibility:visible}#dienstag[data-zaehlt] [data-di-zahl] [data-s]{visibility:hidden;transition:none}
+  #dienstag[data-stufe="0"] [data-di-zahl] p{display:none!important} /* „0 Trainings" sagt nichts Neues */
+  /* die Leiste füllt sich bis zum aktuellen Punkt, beim Halten läuft das nächste Stück mit */
+  [data-di-stopps]{position:relative;margin:-1px -18px 0}[data-di-stopps] label{min-height:46px}
+  [data-di-stopps] span,[data-di-stopps] input:checked+span{position:relative;padding:15px 0 13px;box-shadow:none;background:linear-gradient(#3A3A3E,#3A3A3E) 0 0/100% 4px no-repeat}
+  [data-di-stopps] input:not(:checked)+span{color:#D6D3CE}
+  [data-di-stopps] span::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:#E10600;transform:scaleX(0);transform-origin:0 50%}
+  #dienstag label:first-of-type span::before,#dienstag[data-stufe="1"] label:nth-of-type(-n+2) span::before,#dienstag[data-stufe="2"] label:nth-of-type(-n+3) span::before,#dienstag[data-stufe="3"] label span::before{transform:none}
+  #dienstag[data-zaehlt][data-stufe="0"] label:nth-of-type(2) span::before,#dienstag[data-zaehlt][data-stufe="1"] label:nth-of-type(3) span::before,#dienstag[data-zaehlt][data-stufe="2"] label:nth-of-type(4) span::before{transform:scaleX(var(--p,0))}
+  [data-di-zug]{--hoch:112px;margin:8px -18px 10px}[data-di-halten],[data-di-los]{min-height:72px}
+  /* direkt darunter liegt die rote Leiste „Probetraining": Der Knopf der Geschichte bleibt deshalb hell */
+  #dienstag [data-di-los],#dienstag [data-di-los]:hover{background:#F2EFEA;border-color:#F2EFEA;color:#050506}
+  [data-di-los] small{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(28px,2.6vw,38px);line-height:.95;letter-spacing:0;text-transform:uppercase}
+  #dienstag [data-di-los] strong{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;line-height:1.1;text-transform:none}
+}
+/* svh steht extra: Mit env() darin verwirft ein alter Browser sonst auch die vh-Zeile */
+@supports (height:100svh){@media (max-width:600px) and (orientation:portrait){#dienstag{min-height:calc(100svh - 56px - env(safe-area-inset-bottom,0px))}}}
+/* ohne Skript stehen heute und ein Jahr später untereinander, da ist neben der Uhrzeit kein Platz */
+@media (max-width:600px) and (orientation:portrait){#dienstag:not([data-stufe]) [data-di-zahl]{display:none}}
+/* kurze Bildschirme: Bild höher setzen, sonst sieht man über dem Satz nur die Decke */
+@media (max-width:600px) and (orientation:portrait) and (max-height:720px){
+  [data-di-inner] :is([data-di-nacht],[data-di-licht]) img{top:-35%;height:150%;object-position:42% 50%}
+}
+/* kleine iPhones: weniger Bild, dafür bleibt die Hantel über der festen Leiste */
+@media (max-width:600px) and (orientation:portrait) and (max-height:620px){
+  #dienstag{padding-top:76px}
+  [data-di-inner]{grid-template-rows:auto auto minmax(150px,1fr) auto auto}
+  #dienstag h2{font-size:min(10.8vw,42px);margin-bottom:4px}#dienstag [data-di-ehrlich]{margin-bottom:8px;font-size:13px}
+  [data-di-stopps] label{min-height:44px}[data-di-stopps] span,[data-di-stopps] input:checked+span{padding:14px 0 12px}
+  [data-di-zug]{--hoch:86px;margin:4px -18px 6px}[data-di-halten],[data-di-los]{min-height:66px}
+}
+@media (max-width:600px) and (orientation:portrait) and (prefers-reduced-motion:no-preference){
+  /* nach einem Jahr geht das Licht an wie eine Neonröhre: einmal kurz, dann ganz */
+  #dienstag[data-stufe="3"] [data-di-licht]{transition:opacity .9s linear(0,1 18%,.4 30%,1)}
+}
